@@ -18,7 +18,7 @@ public static class Program
 
         if (!HasBenchmarks(assembly))
         {
-            Console.WriteLine("No benchmarks are defined yet. Benchmarks are introduced with M3 (algorithms).");
+            Console.WriteLine("No benchmarks are defined.");
             return 0;
         }
 

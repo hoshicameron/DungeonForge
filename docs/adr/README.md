@@ -27,6 +27,8 @@ Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tes
 | [ADR-0019](ADR-0019-role-assignment.md) | Role assignment is a stage, not a placer concern | Accepted |
 | [ADR-0020](ADR-0020-rasterization.md) | Rasterization is a derived artifact, not a pipeline stage | Accepted |
 | [ADR-0021](ADR-0021-serialization.md) | Versioned JSON with System.Text.Json | Accepted |
+| [ADR-0022](ADR-0022-unity-render-plan-boundary.md) | Unity consumes a render plan, not the generator | Accepted |
+| [ADR-0023](ADR-0023-stub-compiled-unity-verification.md) | Compiling the Unity adapter against a stub API surface | Accepted |
 
 ## Conventions
 

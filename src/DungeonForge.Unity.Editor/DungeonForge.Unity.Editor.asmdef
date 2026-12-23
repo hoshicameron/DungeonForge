@@ -2,6 +2,9 @@
   "name": "DungeonForge.Unity.Editor",
   "rootNamespace": "DungeonForge.Unity.Editor",
   "references": [
+    "DungeonForge.Core",
+    "DungeonForge.Generation",
+    "DungeonForge.Serialization",
     "DungeonForge.Unity.Runtime"
   ],
   "includePlatforms": [

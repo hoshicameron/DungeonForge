@@ -126,6 +126,12 @@ Three properties matter for everything that follows:
 | `IGenerationConstraint` | `Generation.Constraints` | Rejects an attempt so the generator retries with a derived seed |
 | `IDungeonRasterizer` / `CorridorRasterizer` | `Generation.Rasterization` | Logical dungeon → `TileGrid`; deterministic, no randomness |
 | `TileGrid` / `TileKind` | `Generation.Rasterization` | Derived tile view in dungeon coordinates |
+| `DungeonRenderPlan` / `TilePlacement` / `RoomSpawn` | `Generation.Presentation` | Ordered, engine-agnostic description of what a host should place (ADR-0022) |
+| `DungeonGenerationSettings` | `Unity.Runtime` | `ScriptableObject` mapping inspector values to library settings |
+| `DungeonGeneratorBehaviour` | `Unity.Runtime` | Generates, rasterizes, and builds a plan; logs diagnostics |
+| `DungeonTilemapPainter` | `Unity.Runtime` | Paints a plan onto a `Tilemap`, one asset per `TileKind` |
+| `DungeonRoomSpawner` | `Unity.Runtime` | Instantiates a prefab per bound room role at the room centre |
+| `DungeonPreviewWindow` | `Unity.Editor` | ASCII preview and JSON export; uses the same library code as runtime |
 | `IDungeonSerializer` / `DungeonJsonSerializer` | `DungeonForge.Serialization` | Versioned JSON for settings, dungeons, and documents |
 | `DungeonGenerator` | `Generation` | Ready-made pipelines: `CreateRandom` / `CreateBsp` / `CreateCellularAutomata` / `CreateRandomWalk` / `Create` |
 
@@ -175,6 +181,8 @@ spanning tree with loops, and no stage, setting, or test needed restructuring.
 | Constraints either hold or the result fails | retry loop in `DungeonGenerator`, `constraints.exhausted` |
 | The grid never disagrees with the logical model | rasterization reads the dungeon and never writes to it |
 | A saved dungeon reloads identically | round-trip tests over generated dungeons and `ulong` seeds |
+| A render plan lists every non-void tile in row-major order | `DungeonRenderPlanTests` |
+| The adapter holds no generation logic | adapter tests run against the library, not a copy of it (ADR-0022) |
 
 ## Deliberate simplifications
 
@@ -182,4 +190,5 @@ spanning tree with loops, and no stage, setting, or test needed restructuring.
 - No general geometry kernel; rectangles and simple shapes only (ADR-0001).
 - No asynchronous generation in the core (ADR-0002).
 - No custom JSON parser/serializer (ADR-0006).
-- Unity projects are validated structurally, not compiled in CI (ADR-0005, ADR-0009).
+- Unity projects are not compiled by Unity in CI. Their sources are compiled and behaviourally tested against a stub of
+  the Unity API (ADR-0023); Editor verification stays manual (ADR-0005, ADR-0009).

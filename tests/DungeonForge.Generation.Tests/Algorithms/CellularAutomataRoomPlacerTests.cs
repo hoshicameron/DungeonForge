@@ -90,6 +90,25 @@ public sealed class CellularAutomataRoomPlacerTests
     }
 
     [Test]
+    public void Place_MeetsTheRequestedMinimumInTightBounds()
+    {
+        // One automaton mask yields one room per open region, so a 72x40 grid with 8-10 rooms of 4x7 regularly fell short
+        // before the placer retried with a fresh mask. This pins that fix.
+        var placer = new CellularAutomataRoomPlacer();
+        var request = Request(new GridRect(0, 0, 72, 40), minRooms: 8, maxRooms: 10, minSide: 4, maxSide: 7);
+
+        for (var seed = 0UL; seed < 20; seed++)
+        {
+            var rooms = placer.Place(request, new Pcg32Random(seed));
+
+            Assert.That(
+                rooms.Count,
+                Is.InRange(8, 10),
+                $"Seed {seed} produced {rooms.Count} rooms where 8 to 10 were requested.");
+        }
+    }
+
+    [Test]
     public void Place_RejectsNullArguments()
     {
         var placer = new CellularAutomataRoomPlacer();

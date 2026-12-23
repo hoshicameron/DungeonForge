@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DungeonForge.Core\DungeonForge.Core.csproj" />
     <ProjectReference Include="..\..\src\DungeonForge.Generation\DungeonForge.Generation.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Serialization\DungeonForge.Serialization.csproj" />
   </ItemGroup>
 
 </Project>

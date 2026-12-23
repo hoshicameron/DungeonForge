@@ -77,6 +77,16 @@ namespace DungeonForge.Generation.Algorithms
     /// </remarks>
     public sealed class CellularAutomataRoomPlacer : IRoomPlacer
     {
+        /// <summary>
+        /// How many automaton masks are tried before giving up on the requested room count.
+        /// </summary>
+        /// <remarks>
+        /// One mask yields one room per open region, so a small grid with large minimum room sizes can fall short. Trying
+        /// again with a fresh mask is cheap and keeps the result deterministic, because the masks come from the same
+        /// random stream in the same order.
+        /// </remarks>
+        private const int MaxMaskAttempts = 8;
+
         private readonly CellularAutomataSettings _settings;
 
         /// <summary>
@@ -106,37 +116,39 @@ namespace DungeonForge.Generation.Algorithms
 
             var rooms = new List<GridRect>();
             var bounds = request.Bounds;
-            var floor = GenerateMask(bounds, random);
-            var regions = FindRegions(floor, bounds);
-
             var target = random.NextIntInclusive(request.RoomCount.Min, request.RoomCount.Max);
-            foreach (var region in regions)
+
+            for (var attempt = 0; attempt < MaxMaskAttempts && rooms.Count < target; attempt++)
             {
-                if (rooms.Count >= target)
+                var floor = GenerateMask(bounds, random);
+                foreach (var region in FindRegions(floor, bounds))
                 {
-                    break;
-                }
-
-                var room = RoomForRegion(region, request);
-                if (room is null)
-                {
-                    continue;
-                }
-
-                var candidate = room.Value;
-                var collides = false;
-                foreach (var placed in rooms)
-                {
-                    if (Separation(candidate, placed) < request.MinimumRoomSpacing)
+                    if (rooms.Count >= target)
                     {
-                        collides = true;
                         break;
                     }
-                }
 
-                if (!collides)
-                {
-                    rooms.Add(candidate);
+                    var room = RoomForRegion(region, request);
+                    if (room is null)
+                    {
+                        continue;
+                    }
+
+                    var candidate = room.Value;
+                    var collides = false;
+                    foreach (var placed in rooms)
+                    {
+                        if (Separation(candidate, placed) < request.MinimumRoomSpacing)
+                        {
+                            collides = true;
+                            break;
+                        }
+                    }
+
+                    if (!collides)
+                    {
+                        rooms.Add(candidate);
+                    }
                 }
             }
 

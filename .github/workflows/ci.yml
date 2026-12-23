@@ -40,6 +40,10 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release --no-build --logger "console;verbosity=normal"
 
+      # The sample generates, prints, saves, reloads, and verifies a dungeon, then exits non-zero on any mismatch.
+      - name: Run sample (end-to-end smoke test)
+        run: dotnet run --project samples/DungeonForge.Sample --configuration Release --no-build -- --seed 7
+
   netstandard-compatibility:
     name: netstandard2.1 compatibility (SDK 8)
     runs-on: ubuntu-latest

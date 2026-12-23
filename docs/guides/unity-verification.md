@@ -6,6 +6,16 @@ Unity Editor is not available in the development environment. Everything below t
 **structurally validated**; anything requiring an Editor is **not tested** until a human executes this checklist and
 records the result here.
 
+## Verification tiers
+
+| Tier | What it proves | Where |
+|---|---|---|
+| Structural validation | Assembly definitions, layering, no Unity types in libraries | CI (ADR-0005) |
+| Stub-compiled adapter tests | The adapter compiles against the Unity API surface it uses and behaves correctly against it | CI (ADR-0023) |
+| Editor verification | The adapter works in a real Unity Editor and player build | Manual, below |
+
+The middle tier is new in M7. It is real evidence about adapter logic and no evidence at all about Unity itself.
+
 ## What CI already covers (structurally validated)
 
 | Check | Test |
@@ -17,7 +27,22 @@ records the result here.
 | Editor assembly is Editor-only and references the runtime assembly | `DungeonForge.Integration.Tests.UnityPackageStructureTests` |
 | Runtime assembly is not restricted to the Editor platform | `DungeonForge.Integration.Tests.UnityPackageStructureTests` |
 
-None of the above is an Editor integration test.
+## What CI covers (compiled against stubs)
+
+`DungeonForge.Unity.Compatibility.Tests` compiles `src/DungeonForge.Unity.Runtime` and `src/DungeonForge.Unity.Editor`
+against stubs in that project's `Stubs/` folder and asserts behaviour:
+
+| Check | Test |
+|---|---|
+| Settings asset maps to library settings, including the signed/unsigned seed mapping | `DungeonGeneratorBehaviourTests.Settings_MapToLibraryConfiguration` |
+| Generation fails with a logged error when no settings asset is assigned | `DungeonGeneratorBehaviourTests.Generate_WithoutSettings_FailsAndLogsAnError` |
+| Generation is deterministic per seed and supports every placer | `DungeonGeneratorBehaviourTests` |
+| Every planned tile is painted with the asset for its kind; doors fall back to floor | `AdapterPaintingTests` |
+| Prefabs spawn once per bound role at the room centre | `AdapterPaintingTests.Spawn_InstantiatesOneObjectPerBoundRole` |
+| The editor window previews deterministically and writes readable JSON | `DungeonPreviewWindowTests` |
+
+None of the above is an Editor integration test. The stubs model the API contract, not Unity's implementation, and
+drift between the two is invisible to them.
 
 ## Manual checklist (required before any compatibility claim)
 
@@ -49,9 +74,21 @@ Execute for **both** Unity 2022.3 LTS and Unity 6.
 
 ### 5. Editor tooling
 
-- [ ] Inspector/editor window opens without exceptions.
-- [ ] Configuration round-trips through a serialized asset without data loss.
-- [ ] Regenerating from the editor produces the same result as runtime for the same seed and configuration.
+- [ ] **Tools ▸ DungeonForge ▸ Dungeon Preview** opens without exceptions and shows a map.
+- [ ] The preview's seed produces the same dungeon as a runtime generation with that seed.
+- [ ] **Save JSON to Assets/dungeon.json** writes a file that reloads through `DungeonJsonSerializer`.
+- [ ] Configuration round-trips through a serialized settings asset without data loss, including a negative seed.
+- [ ] Changing a value in the inspector takes effect on the next generation (no stale cached settings).
+
+### 5a. Adapter components
+
+- [ ] `DungeonGeneratorBehaviour` with no settings asset logs an error and does not throw.
+- [ ] A successful generation paints the expected cells on the `Tilemap` (spot-check a room corner and a corridor).
+- [ ] Dungeon cell `(x, y)` appears at Tilemap cell `(x, y, 0)`; nothing is offset or mirrored.
+- [ ] `DungeonRoomSpawner` places prefabs at room centres, one per bound role, parented to the spawner or its configured
+      parent.
+- [ ] A failing configuration (for example a 16×16 grid with 20 rooms) logs `layout.room-shortfall` and leaves
+      `Plan`, `Grid`, and `Dungeon` null.
 
 ### 6. Player build
 

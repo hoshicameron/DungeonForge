@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DungeonForge.Unity.Compatibility.Tests</RootNamespace>
+    <AssemblyName>DungeonForge.Unity.Compatibility.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DungeonForge.Core\DungeonForge.Core.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Generation\DungeonForge.Generation.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Serialization\DungeonForge.Serialization.csproj" />
+  </ItemGroup>
+
+  <!--
+    The Unity adapter sources are compiled into this project against the stubs in Stubs/. That proves the adapter compiles
+    and behaves correctly against the Unity API surface it uses. It does not prove Unity compatibility; only an Editor
+    run can do that (docs/guides/unity-verification.md).
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\src\DungeonForge.Unity.Runtime\**\*.cs" LinkBase="UnityRuntime" />
+    <Compile Include="..\..\src\DungeonForge.Unity.Editor\**\*.cs" LinkBase="UnityEditor" />
+  </ItemGroup>
+
+</Project>
