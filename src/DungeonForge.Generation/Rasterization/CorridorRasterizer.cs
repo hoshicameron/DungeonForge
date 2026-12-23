@@ -192,45 +192,39 @@ namespace DungeonForge.Generation.Rasterization
             return roomCells[((y - grid.Bounds.Y) * grid.Width) + (x - grid.Bounds.X)];
         }
 
+        /// <summary>
+        /// Turns every void cell within <paramref name="thickness"/> of floor into wall.
+        /// </summary>
+        /// <remarks>
+        /// This dilates outward from floor rather than probing every void cell inward, so the work follows the walkable
+        /// area instead of the whole map: on an 800×600 grid the old pass spent most of its time confirming that empty
+        /// space was empty. A wall is never walkable, so writing in place cannot feed back into later checks (AUD-010).
+        /// </remarks>
         private static void AddWalls(TileGrid grid, int thickness)
         {
-            var walls = new System.Collections.Generic.List<(int X, int Y)>();
             for (var y = grid.Bounds.Y; y < grid.Bounds.Bottom; y++)
             {
                 for (var x = grid.Bounds.X; x < grid.Bounds.Right; x++)
                 {
-                    if (grid[x, y] != TileKind.Void)
+                    if (!grid.IsWalkable(x, y))
                     {
                         continue;
                     }
 
-                    if (IsNearWalkable(grid, x, y, thickness))
+                    foreach (var neighbour in Neighbours)
                     {
-                        walls.Add((x, y));
+                        for (var step = 1; step <= thickness; step++)
+                        {
+                            var cellX = x + (neighbour.Dx * step);
+                            var cellY = y + (neighbour.Dy * step);
+                            if (grid.Contains(cellX, cellY) && grid.Get(cellX, cellY) == TileKind.Void)
+                            {
+                                grid.Set(cellX, cellY, TileKind.Wall);
+                            }
+                        }
                     }
                 }
             }
-
-            foreach (var wall in walls)
-            {
-                grid.Set(wall.X, wall.Y, TileKind.Wall);
-            }
-        }
-
-        private static bool IsNearWalkable(TileGrid grid, int x, int y, int thickness)
-        {
-            foreach (var neighbour in Neighbours)
-            {
-                for (var step = 1; step <= thickness; step++)
-                {
-                    if (grid.IsWalkable(x + (neighbour.Dx * step), y + (neighbour.Dy * step)))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
         }
     }
 }

@@ -79,7 +79,9 @@ produced.
 
 - Both algorithms are testable with a seed and a request, no pipeline required.
 - Placement cannot smuggle in role or identity decisions.
-- BSP honours the room count exactly, so configuration means what it says.
+- BSP honours the room count exactly, so configuration means what it says. `BspPlacementSettings.MaxDepth` is a
+  minimum recursion depth, not a ceiling: the placer raises it when the requested count needs more than `2^depth`
+  leaves (AUD-008). The space available still bounds the result.
 - Integer arithmetic keeps layouts identical across .NET, Mono, and IL2CPP.
 
 **Negative**

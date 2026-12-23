@@ -76,7 +76,8 @@ doors. Anything more (tilesets, decorations, lighting) belongs to the host, whic
 - Corridors are straight L-shapes, so they can look mechanical and can cross each other awkwardly. Routing around
   obstacles is a future feature, not an oversight.
 - Rooms touching the dungeon bounds have no wall on that side, because there is no cell outside the grid.
-- Corridor width is applied as `2 * (width / 2) + 1` cells, so an even width behaves like the odd width below it.
+- Corridor width is applied as `2 * (width / 2) + 1` cells, so an even width behaves like the odd width *above* it:
+  widths 2 and 3 both carve three cells. The v1.0.0 documentation said the opposite, which the audit caught (AUD-013).
 - The grid duplicates the dungeon's extent in memory; a 200×200 dungeon costs 40 000 enum-sized cells.
 
 ## Known limitations

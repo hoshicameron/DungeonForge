@@ -16,8 +16,8 @@ namespace DungeonForge.Generation.Rasterization
         /// </summary>
         /// <param name="wallThickness">Thickness of the wall ring around floor, in cells; 0 disables walls.</param>
         /// <param name="corridorWidth">
-        /// Width of carved corridors, in cells. Widths are applied as <c>2 * (width / 2) + 1</c> cells, so an even value
-        /// behaves like the odd value below it.
+        /// Width of carved corridors, in cells, from 1 to 3. The carved band is <c>2 * (width / 2) + 1</c> cells, so an
+        /// even value behaves like the odd value above it: widths 2 and 3 both carve three cells.
         /// </param>
         /// <param name="carveCorridors">Whether connections are carved as corridors.</param>
         /// <param name="addDoors">Whether corridor cells touching a room become doors.</param>

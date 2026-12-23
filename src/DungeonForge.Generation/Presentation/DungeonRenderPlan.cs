@@ -55,6 +55,8 @@ namespace DungeonForge.Generation.Presentation
     {
         private readonly TilePlacement[] _tiles;
         private readonly RoomSpawn[] _rooms;
+        private readonly IReadOnlyList<TilePlacement> _tileView;
+        private readonly IReadOnlyList<RoomSpawn> _roomView;
 
         private DungeonRenderPlan(
             GridRect bounds,
@@ -66,6 +68,8 @@ namespace DungeonForge.Generation.Presentation
             Bounds = bounds;
             _tiles = tiles;
             _rooms = rooms;
+            _tileView = Array.AsReadOnly(tiles);
+            _roomView = Array.AsReadOnly(rooms);
             Start = start;
             Exit = exit;
         }
@@ -78,12 +82,12 @@ namespace DungeonForge.Generation.Presentation
         /// <summary>
         /// Gets every non-void tile, row by row.
         /// </summary>
-        public IReadOnlyList<TilePlacement> Tiles => Array.AsReadOnly(_tiles);
+        public IReadOnlyList<TilePlacement> Tiles => _tileView;
 
         /// <summary>
         /// Gets every room, by identifier.
         /// </summary>
-        public IReadOnlyList<RoomSpawn> Rooms => Array.AsReadOnly(_rooms);
+        public IReadOnlyList<RoomSpawn> Rooms => _roomView;
 
         /// <summary>
         /// Gets the start room, when the dungeon has one.

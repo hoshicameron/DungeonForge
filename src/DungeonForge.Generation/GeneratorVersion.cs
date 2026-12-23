@@ -21,7 +21,7 @@ namespace DungeonForge.Generation
         /// <summary>
         /// The version reported by the built-in pipeline.
         /// </summary>
-        public const string CurrentValue = "1.0.0";
+        public const string CurrentValue = "1.1.0";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GeneratorVersion"/> struct.
