@@ -3,12 +3,12 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M7 (Unity integration) complete.**
+> **Status: v1.0.0 — M0–M7 complete.**
 > The library is feature complete — four placement algorithms, spanning-tree connectivity with loops, role assignment, a
 > fixed validator set, constraint-driven retries, tile-grid rasterization, and versioned JSON, all deterministic from an
 > explicit seed — and the Unity adapter that consumes it is implemented. Unity runtime compatibility is **not verified**
 > in a real Editor; see [Unity compatibility](#unity-compatibility--read-this-before-relying-on-it). See
-> [Roadmap](#roadmap).
+> [Roadmap](#roadmap) or the [v1.0.0 completion report](docs/reports/v1.0.0-release-report.md).
 
 ## What it is
 
@@ -202,6 +202,8 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M6 | Rasterization and versioned serialization | ✅ Complete |
 | M7 | Unity integration and tooling, manual Unity verification | ✅ Complete (Editor verification pending) |
 
+Release: **v1.0.0** — see the [completion report](docs/reports/v1.0.0-release-report.md) for evidence and open items.
+
 ## Documentation
 
 - [Product & Architecture Specification](DUNGEONFORGE_SPEC.md) — authoritative product baseline
@@ -211,6 +213,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 - [Toolchain record](docs/guides/toolchain.md)
 - [Unity integration guide](docs/guides/unity-integration.md)
 - [Unity verification checklist](docs/guides/unity-verification.md)
+- [v1.0.0 completion report](docs/reports/v1.0.0-release-report.md)
 - [Changelog](CHANGELOG.md)
 
 ## License
