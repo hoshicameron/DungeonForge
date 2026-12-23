@@ -3,9 +3,10 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M1 (core domain model) complete. No generation algorithms are implemented yet.**
-> The logical dungeon model — geometry, rooms, roles, connections, topology — exists and is tested; the
-> deterministic RNG and pipeline arrive at M2. See [Roadmap](#roadmap).
+> **Status: M2 (generation infrastructure) complete. No generation algorithms are implemented yet.**
+> The logical dungeon model, deterministic PCG32 RNG with per-stage seed derivation, the typed pipeline, generation
+> configuration, and the result/diagnostic contract exist and are tested. Random placement arrives at M3.
+> See [Roadmap](#roadmap).
 
 ## What it is
 
@@ -88,7 +89,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 |---|---|---|
 | M0 | Project foundation, toolchain, CI, ADRs, build/test infrastructure | ✅ Complete |
 | M1 | Core domain model (logical dungeon, rooms, connections, graph) | ✅ Complete |
-| M2 | Generation infrastructure (RNG, pipeline contracts, configuration, results) | ⏳ Not started |
+| M2 | Generation infrastructure (RNG, pipeline contracts, configuration, results) | ✅ Complete |
 | M3 | Random placement, BSP, basic connectivity | ⏳ Not started |
 | M4 | MST, loops, branching, dead ends, cellular automata, random walk | ⏳ Not started |
 | M5 | Constraints and validation, failure reporting | ⏳ Not started |
