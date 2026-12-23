@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DungeonForge.Generation.Presentation;
 using DungeonForge.Generation.Rasterization;
 using UnityEngine;
@@ -38,6 +39,8 @@ namespace DungeonForge.Unity.Runtime
         [SerializeField]
         private TileBase? doorTile = null!;
 
+        private readonly List<Vector3Int> _painted = new();
+
         /// <summary>
         /// Gets or sets the target tilemap.
         /// </summary>
@@ -66,6 +69,8 @@ namespace DungeonForge.Unity.Runtime
                 return 0;
             }
 
+            Clear();
+
             var painted = 0;
             foreach (var placement in plan.Tiles)
             {
@@ -75,7 +80,9 @@ namespace DungeonForge.Unity.Runtime
                     continue;
                 }
 
-                target.SetTile(new Vector3Int(placement.X, placement.Y, 0), tile);
+                var cell = new Vector3Int(placement.X, placement.Y, 0);
+                target.SetTile(cell, tile);
+                _painted.Add(cell);
                 painted++;
             }
 
@@ -83,14 +90,37 @@ namespace DungeonForge.Unity.Runtime
         }
 
         /// <summary>
-        /// Removes every tile from the target tilemap.
+        /// Removes the tiles this painter placed, leaving every other cell of the tilemap untouched.
         /// </summary>
+        /// <remarks>
+        /// Only cells painted by the most recent <see cref="Paint"/> call are cleared, so a tilemap shared with
+        /// hand-authored decoration survives a regeneration (AUD-015). Use <see cref="ClearAll"/> when the whole tilemap
+        /// belongs to DungeonForge.
+        /// </remarks>
         public void Clear()
+        {
+            if (target != null)
+            {
+                foreach (var cell in _painted)
+                {
+                    target.SetTile(cell, null!);
+                }
+            }
+
+            _painted.Clear();
+        }
+
+        /// <summary>
+        /// Removes every tile from the target tilemap, including tiles this painter did not place.
+        /// </summary>
+        public void ClearAll()
         {
             if (target != null)
             {
                 target.ClearAllTiles();
             }
+
+            _painted.Clear();
         }
 
         /// <summary>

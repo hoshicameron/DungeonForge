@@ -243,10 +243,20 @@ namespace UnityEngine.Tilemaps
         /// <summary>Gets the tiles painted, by cell.</summary>
         public Dictionary<Vector3Int, TileBase> Tiles { get; } = new();
 
-        /// <summary>Sets a tile.</summary>
+        /// <summary>Sets a tile; a null tile clears the cell, as Unity does.</summary>
         /// <param name="position">Cell.</param>
         /// <param name="tile">Tile asset.</param>
-        public void SetTile(Vector3Int position, TileBase tile) => Tiles[position] = tile;
+        public void SetTile(Vector3Int position, TileBase tile)
+        {
+            if (tile == null)
+            {
+                Tiles.Remove(position);
+            }
+            else
+            {
+                Tiles[position] = tile;
+            }
+        }
 
         /// <summary>Reads a tile.</summary>
         /// <param name="position">Cell.</param>

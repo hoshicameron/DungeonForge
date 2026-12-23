@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using DungeonForge.Core.Diagnostics;
 using DungeonForge.Core.Geometry;
 using DungeonForge.Generation;
 using DungeonForge.Generation.Rasterization;
@@ -113,9 +116,90 @@ namespace DungeonForge.Unity.Runtime
         public DungeonPlacerKind Placer => placer;
 
         /// <summary>
+        /// Diagnostic identifier for an inspector value the library cannot use.
+        /// </summary>
+        public const string InvalidSettingDiagnosticId = "adapter.settings.invalid";
+
+        /// <summary>
+        /// Checks the inspector values against the library's own rules.
+        /// </summary>
+        /// <returns>One diagnostic per problem; empty when the configuration can be used.</returns>
+        /// <remarks>
+        /// The inspector's <c>[Min]</c> and <c>[Range]</c> attributes are hints to the editor, not guards: a value can
+        /// arrive from a hand-edited asset, a merge conflict, an undo, or a script. This method turns such a value into a
+        /// diagnostic, which is what keeps <c>Generate()</c> from throwing (AUD-004).
+        /// </remarks>
+        public IReadOnlyList<Diagnostic> Validate()
+        {
+            var problems = new List<Diagnostic>();
+
+            void Require(bool condition, string field, string message)
+            {
+                if (!condition)
+                {
+                    problems.Add(new Diagnostic(InvalidSettingDiagnosticId, DiagnosticSeverity.Error, field, message));
+                }
+            }
+
+            Require(width >= 1, "width", FormattableString.Invariant($"Width must be positive but is {width}."));
+            Require(height >= 1, "height", FormattableString.Invariant($"Height must be positive but is {height}."));
+            Require(
+                minimumRooms >= 1,
+                "minimumRooms",
+                FormattableString.Invariant($"Minimum rooms must be at least 1 but is {minimumRooms}."));
+            Require(
+                maximumRooms >= minimumRooms,
+                "maximumRooms",
+                FormattableString.Invariant(
+                    $"Maximum rooms ({maximumRooms}) must not be less than minimum rooms ({minimumRooms})."));
+            RequireRange(problems, "minimumRoomWidth", "maximumRoomWidth", "Room width", minimumRoomWidth, maximumRoomWidth);
+            RequireRange(problems, "minimumRoomHeight", "maximumRoomHeight", "Room height", minimumRoomHeight, maximumRoomHeight);
+            Require(
+                minimumRoomSpacing >= 0,
+                "minimumRoomSpacing",
+                FormattableString.Invariant($"Room spacing must not be negative but is {minimumRoomSpacing}."));
+            Require(
+                wallThickness is >= 0 and <= 4,
+                "wallThickness",
+                FormattableString.Invariant($"Wall thickness must be between 0 and 4 but is {wallThickness}."));
+            Require(
+                corridorWidth is >= 1 and <= 3,
+                "corridorWidth",
+                FormattableString.Invariant($"Corridor width must be between 1 and 3 but is {corridorWidth}."));
+
+            return problems;
+        }
+
+        /// <summary>
+        /// Builds generation settings, reporting configuration problems instead of throwing.
+        /// </summary>
+        /// <param name="generationSettings">The settings, or <see langword="null"/> when validation failed.</param>
+        /// <param name="rasterizationSettings">The rasterization settings, or <see langword="null"/> when validation failed.</param>
+        /// <param name="problems">Diagnostics for the problems found, empty when the configuration is valid.</param>
+        /// <returns><see langword="true"/> when the configuration is valid.</returns>
+        public bool TryCreateSettings(
+            out GenerationSettings? generationSettings,
+            out RasterizationSettings? rasterizationSettings,
+            out IReadOnlyList<Diagnostic> problems)
+        {
+            problems = Validate();
+            if (problems.Count > 0)
+            {
+                generationSettings = null;
+                rasterizationSettings = null;
+                return false;
+            }
+
+            generationSettings = ToGenerationSettings();
+            rasterizationSettings = ToRasterizationSettings();
+            return true;
+        }
+
+        /// <summary>
         /// Builds generation settings from the inspector values.
         /// </summary>
         /// <returns>Generation settings.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when the values are invalid; validate first.</exception>
         public GenerationSettings ToGenerationSettings() =>
             new(
                 Seed,
@@ -129,7 +213,36 @@ namespace DungeonForge.Unity.Runtime
         /// Builds rasterization settings from the inspector values.
         /// </summary>
         /// <returns>Rasterization settings.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when the values are invalid; validate first.</exception>
         public RasterizationSettings ToRasterizationSettings() =>
             new(wallThickness, corridorWidth, carveCorridors, addDoors);
+
+        private static void RequireRange(
+            List<Diagnostic> problems,
+            string minimumField,
+            string maximumField,
+            string name,
+            int minimum,
+            int maximum)
+        {
+            if (minimum < 1)
+            {
+                problems.Add(new Diagnostic(
+                    InvalidSettingDiagnosticId,
+                    DiagnosticSeverity.Error,
+                    minimumField,
+                    FormattableString.Invariant($"{name} minimum must be at least 1 but is {minimum}.")));
+            }
+
+            if (maximum < minimum)
+            {
+                problems.Add(new Diagnostic(
+                    InvalidSettingDiagnosticId,
+                    DiagnosticSeverity.Error,
+                    maximumField,
+                    FormattableString.Invariant(
+                        $"{name} maximum ({maximum}) must not be less than its minimum ({minimum}).")));
+            }
+        }
     }
 }

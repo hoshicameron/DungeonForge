@@ -1,0 +1,16 @@
+{
+  "name": "DungeonForge.Generation",
+  "rootNamespace": "DungeonForge.Generation",
+  "references": [
+    "DungeonForge.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

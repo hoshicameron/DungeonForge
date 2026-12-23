@@ -1,3 +1,4 @@
+using System;
 using DungeonForge.Core;
 using DungeonForge.Core.Diagnostics;
 using DungeonForge.Generation;
@@ -73,15 +74,18 @@ namespace DungeonForge.Unity.Runtime
         /// Generates with the seed from the settings asset.
         /// </summary>
         /// <returns><see langword="true"/> when a dungeon was produced.</returns>
+        /// <remarks>
+        /// Never throws for a bad configuration: inspector values are data, not code, so an invalid range is reported as
+        /// an error diagnostic and the call returns <see langword="false"/> (AUD-004).
+        /// </remarks>
         public bool Generate()
         {
-            if (settings == null)
+            if (!TryReadSettings(out var generationSettings, out var rasterizationSettings))
             {
-                Debug.LogError("DungeonGeneratorBehaviour has no settings asset assigned.", this);
                 return false;
             }
 
-            return Generate(settings.ToGenerationSettings());
+            return Generate(generationSettings, rasterizationSettings);
         }
 
         /// <summary>
@@ -89,19 +93,43 @@ namespace DungeonForge.Unity.Runtime
         /// </summary>
         /// <param name="seed">Seed to use.</param>
         /// <returns><see langword="true"/> when a dungeon was produced.</returns>
-        public bool Generate(ulong seed) => settings != null && Generate(settings.ToGenerationSettings().WithSeed(seed));
+        /// <remarks>Never throws for a bad configuration; see <see cref="Generate()"/>.</remarks>
+        public bool Generate(ulong seed)
+        {
+            if (!TryReadSettings(out var generationSettings, out var rasterizationSettings))
+            {
+                return false;
+            }
+
+            return Generate(generationSettings.WithSeed(seed), rasterizationSettings);
+        }
 
         /// <summary>
-        /// Generates, rasterizes, and builds the render plan.
+        /// Generates, rasterizes, and builds the render plan with explicit settings.
         /// </summary>
         /// <param name="generationSettings">Configuration to generate with.</param>
+        /// <param name="rasterizationSettings">Rasterization to apply; the settings asset's values are used when null.</param>
         /// <returns><see langword="true"/> when a dungeon was produced.</returns>
-        public bool Generate(GenerationSettings generationSettings)
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="generationSettings"/> is null.</exception>
+        public bool Generate(GenerationSettings generationSettings, RasterizationSettings? rasterizationSettings = null)
         {
+            if (generationSettings is null)
+            {
+                throw new ArgumentNullException(nameof(generationSettings));
+            }
+
             if (settings == null)
             {
                 Debug.LogError("DungeonGeneratorBehaviour has no settings asset assigned.", this);
                 return false;
+            }
+
+            if (rasterizationSettings is null)
+            {
+                if (!TryReadSettings(out _, out rasterizationSettings))
+                {
+                    return false;
+                }
             }
 
             var result = CreateGenerator(generationSettings, settings.Placer).Generate();
@@ -119,10 +147,45 @@ namespace DungeonForge.Unity.Runtime
                 return false;
             }
 
-            var grid = Rasterizer.Rasterize(result.Dungeon, settings.ToRasterizationSettings());
+            var grid = Rasterizer.Rasterize(result.Dungeon, rasterizationSettings!);
             Grid = grid;
             Plan = DungeonRenderPlan.Create(result.Dungeon, grid);
             return true;
+        }
+
+        /// <summary>
+        /// Reads and validates the settings asset.
+        /// </summary>
+        /// <param name="generationSettings">Library configuration, when valid.</param>
+        /// <param name="rasterizationSettings">Rasterization configuration, when valid.</param>
+        /// <returns><see langword="true"/> when the asset is present and valid.</returns>
+        private bool TryReadSettings(
+            out GenerationSettings generationSettings,
+            out RasterizationSettings? rasterizationSettings)
+        {
+            generationSettings = null!;
+            rasterizationSettings = null;
+
+            if (settings == null)
+            {
+                Debug.LogError("DungeonGeneratorBehaviour has no settings asset assigned.", this);
+                return false;
+            }
+
+            if (settings.TryCreateSettings(out var generation, out var rasterization, out var problems))
+            {
+                generationSettings = generation!;
+                rasterizationSettings = rasterization;
+                return true;
+            }
+
+            foreach (var diagnostic in problems)
+            {
+                Log(diagnostic);
+            }
+
+            Clear();
+            return false;
         }
 
         /// <summary>

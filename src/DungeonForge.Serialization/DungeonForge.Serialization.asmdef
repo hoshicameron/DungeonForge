@@ -1,0 +1,19 @@
+{
+  "name": "DungeonForge.Serialization",
+  "rootNamespace": "DungeonForge.Serialization",
+  "references": [
+    "DungeonForge.Core",
+    "DungeonForge.Generation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "DUNGEONFORGE_SERIALIZATION"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

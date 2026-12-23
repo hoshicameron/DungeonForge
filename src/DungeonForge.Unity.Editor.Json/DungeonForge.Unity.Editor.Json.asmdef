@@ -1,0 +1,22 @@
+{
+  "name": "DungeonForge.Unity.Editor.Json",
+  "rootNamespace": "DungeonForge.Unity.Editor.Json",
+  "references": [
+    "DungeonForge.Core",
+    "DungeonForge.Generation",
+    "DungeonForge.Serialization"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "DUNGEONFORGE_SERIALIZATION"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

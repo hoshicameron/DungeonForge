@@ -26,6 +26,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\DungeonForge.Unity.Runtime\**\*.cs" LinkBase="UnityRuntime" />
     <Compile Include="..\..\src\DungeonForge.Unity.Editor\**\*.cs" LinkBase="UnityEditor" />
+    <Compile Include="..\..\src\DungeonForge.Unity.Editor.Json\**\*.cs" LinkBase="UnityEditorJson" />
   </ItemGroup>
 
 </Project>

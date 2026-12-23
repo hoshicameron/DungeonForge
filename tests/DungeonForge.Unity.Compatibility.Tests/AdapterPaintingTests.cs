@@ -22,13 +22,7 @@ public sealed class AdapterPaintingTests
         return behaviour.Plan!;
     }
 
-    private static DungeonRolePrefab Binding(string role, GameObject prefab)
-    {
-        object boxed = new DungeonRolePrefab();
-        UnityAdapterTestAccess.SetField(boxed, "role", role);
-        UnityAdapterTestAccess.SetField(boxed, "prefab", prefab);
-        return (DungeonRolePrefab)boxed;
-    }
+    private static DungeonRolePrefab Binding(string role, GameObject prefab) => new(role, prefab);
 
     private static (DungeonTilemapPainter Painter, Tilemap Tilemap, TileBase Floor, TileBase Wall, TileBase Door) Painter()
     {

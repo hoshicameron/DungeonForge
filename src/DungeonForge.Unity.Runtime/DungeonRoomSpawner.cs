@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DungeonForge.Core.Rooms;
 using DungeonForge.Generation.Presentation;
 using UnityEngine;
@@ -25,6 +26,22 @@ namespace DungeonForge.Unity.Runtime
         [SerializeField]
         private GameObject? prefab;
 #pragma warning restore CS0649
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DungeonRolePrefab"/> struct.
+        /// </summary>
+        /// <param name="role">Role key, such as <c>treasure</c>.</param>
+        /// <param name="prefab">Prefab to instantiate in rooms with that role.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="role"/> is <see langword="null"/>.</exception>
+        /// <remarks>
+        /// The inspector writes the fields directly; this constructor is for code that builds a binding table at runtime,
+        /// which was impossible before 1.1.0 (AUD-006).
+        /// </remarks>
+        public DungeonRolePrefab(string role, GameObject prefab)
+        {
+            this.role = role ?? throw new ArgumentNullException(nameof(role));
+            this.prefab = prefab;
+        }
 
         /// <summary>
         /// Gets the role key.
@@ -56,6 +73,8 @@ namespace DungeonForge.Unity.Runtime
         [SerializeField]
         private Transform? parent = null!;
 
+        private readonly List<GameObject> _spawned = new();
+
         /// <summary>
         /// Gets or sets the prefab bindings.
         /// </summary>
@@ -66,10 +85,20 @@ namespace DungeonForge.Unity.Runtime
         }
 
         /// <summary>
-        /// Spawns a prefab in every room that has one bound.
+        /// Gets the objects spawned by the most recent call to <see cref="Spawn"/>.
+        /// </summary>
+        public IReadOnlyList<GameObject> Spawned => _spawned;
+
+        /// <summary>
+        /// Spawns a prefab in every room that has one bound, replacing whatever this component spawned before.
         /// </summary>
         /// <param name="plan">Plan to spawn from.</param>
         /// <returns>Number of objects instantiated.</returns>
+        /// <remarks>
+        /// Spawning twice replaces the first set instead of adding to it, so regenerating a dungeon cannot accumulate
+        /// prefab instances (AUD-005). Only objects this component created are destroyed; anything else in the scene is
+        /// left alone.
+        /// </remarks>
         public int Spawn(DungeonRenderPlan plan)
         {
             if (plan == null)
@@ -77,6 +106,8 @@ namespace DungeonForge.Unity.Runtime
                 Debug.LogError("DungeonRoomSpawner received no plan.", this);
                 return 0;
             }
+
+            Clear();
 
             var spawned = 0;
             foreach (var room in plan.Rooms)
@@ -91,10 +122,31 @@ namespace DungeonForge.Unity.Runtime
                 var position = new Vector3(centre.X + 0.5f, 0f, centre.Y + 0.5f);
                 var instance = Instantiate(prefab, position, Quaternion.identity, parent != null ? parent : transform);
                 instance.name = FormattableString.Invariant($"{prefab.name} ({room.Id})");
+                _spawned.Add(instance);
                 spawned++;
             }
 
             return spawned;
+        }
+
+        /// <summary>
+        /// Destroys every object this component spawned.
+        /// </summary>
+        /// <returns>Number of objects destroyed.</returns>
+        public int Clear()
+        {
+            var destroyed = 0;
+            foreach (var instance in _spawned)
+            {
+                if (instance != null)
+                {
+                    Destroy(instance);
+                    destroyed++;
+                }
+            }
+
+            _spawned.Clear();
+            return destroyed;
         }
 
         /// <summary>
