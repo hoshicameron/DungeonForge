@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Integration.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Performance.Tests", "tests\DungeonForge.Performance.Tests\DungeonForge.Performance.Tests.csproj", "{3B7766DE-D99B-444D-A8E5-356C9929BC1B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Serialization.Tests", "tests\DungeonForge.Serialization.Tests\DungeonForge.Serialization.Tests.csproj", "{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Release|x64.Build.0 = Release|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Release|x86.ActiveCfg = Release|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Release|x86.Build.0 = Release|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Debug|x64.Build.0 = Debug|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Debug|x86.Build.0 = Debug|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Release|x64.ActiveCfg = Release|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Release|x64.Build.0 = Release|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Release|x86.ActiveCfg = Release|Any CPU
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{125E0775-1F0C-4A6E-860C-26DBC5970EE4} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{2DA5672A-A467-4793-B5BF-E1C1EB647540} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{BF95996E-5BE1-4A70-8747-05A88BE4DC4E} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

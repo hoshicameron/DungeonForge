@@ -3,10 +3,10 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M5 (constraints and validation) complete.**
-> Generation is complete and validated: four placement algorithms, spanning-tree connectivity with loops, role
-> assignment, a fixed validator set, and constraint-driven retries, all deterministic from an explicit seed. Rasterization
-> and serialization arrive at M6; there is no Unity adapter yet. See [Roadmap](#roadmap).
+> **Status: M6 (rasterization and serialization) complete.**
+> The engine-independent library is feature complete: four placement algorithms, spanning-tree connectivity with loops,
+> role assignment, a fixed validator set, constraint-driven retries, tile-grid rasterization, and versioned JSON — all
+> deterministic from an explicit seed. Unity integration arrives at M7. See [Roadmap](#roadmap).
 
 ## What it is
 
@@ -71,6 +71,16 @@ var generator = new DungeonGenerator(
     constraints: new IGenerationConstraint[] { new LoopConstraint(minimumLoops: 1) });
 
 var result = generator.Generate(); // retries with derived seeds until a dungeon has a loop
+```
+
+From a dungeon, the tile grid and a JSON file are one call each:
+
+```csharp
+var grid = new CorridorRasterizer().Rasterize(result.Dungeon!, new RasterizationSettings());
+Console.WriteLine(grid.ToAscii());
+
+var json = new DungeonJsonSerializer().Serialize(
+    new DungeonDocument(result.Version, result.Settings, result.Dungeon!));
 ```
 
 ## Non-negotiables
@@ -141,7 +151,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M3 | Random placement, BSP, basic connectivity | ✅ Complete |
 | M4 | MST, loops, branching, dead ends, cellular automata, random walk | ✅ Complete |
 | M5 | Constraints and validation, failure reporting | ✅ Complete |
-| M6 | Rasterization and versioned serialization | ⏳ Not started |
+| M6 | Rasterization and versioned serialization | ✅ Complete |
 | M7 | Unity integration and tooling, manual Unity verification | ⏳ Not started |
 
 ## Documentation

@@ -25,6 +25,8 @@ Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tes
 | [ADR-0017](ADR-0017-cave-style-layouts.md) | Cave-style layouts: cellular automata and random walk | Accepted |
 | [ADR-0018](ADR-0018-constraints-and-validation.md) | Constraints and validation are different mechanisms | Accepted |
 | [ADR-0019](ADR-0019-role-assignment.md) | Role assignment is a stage, not a placer concern | Accepted |
+| [ADR-0020](ADR-0020-rasterization.md) | Rasterization is a derived artifact, not a pipeline stage | Accepted |
+| [ADR-0021](ADR-0021-serialization.md) | Versioned JSON with System.Text.Json | Accepted |
 
 ## Conventions
 
