@@ -105,6 +105,18 @@ namespace UnityEditor
         {
         }
 
+        /// <summary>Draws an object reference field.</summary>
+        /// <param name="label">Label.</param>
+        /// <param name="value">Current value.</param>
+        /// <param name="objectType">Type the field accepts.</param>
+        /// <param name="allowSceneObjects">Whether scene objects may be assigned.</param>
+        /// <returns>The edited value.</returns>
+        public static UnityEngine.Object? ObjectField(
+            string label,
+            UnityEngine.Object? value,
+            System.Type objectType,
+            bool allowSceneObjects) => value;
+
         /// <summary>Draws a multi-line text area.</summary>
         /// <param name="text">Current text.</param>
         /// <param name="options">Layout options.</param>

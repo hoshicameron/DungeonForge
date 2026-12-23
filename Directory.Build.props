@@ -11,14 +11,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!--
-    The C# compiler emits references to IsExternalInit for records and init accessors, but netstandard2.1 does not
-    ship it. One shared shim keeps every library able to use records without duplicating the type per project.
-  -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
-    <Compile Include="$(MSBuildThisFileDirectory)build/IsExternalInit.cs" Link="Compatibility/IsExternalInit.cs" />
-  </ItemGroup>
-
   <PropertyGroup>
     <Product>DungeonForge</Product>
     <Company>DungeonForge</Company>

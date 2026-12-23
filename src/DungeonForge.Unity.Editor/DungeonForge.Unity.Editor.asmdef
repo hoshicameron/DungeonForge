@@ -4,7 +4,6 @@
   "references": [
     "DungeonForge.Core",
     "DungeonForge.Generation",
-    "DungeonForge.Serialization",
     "DungeonForge.Unity.Runtime"
   ],
   "includePlatforms": [

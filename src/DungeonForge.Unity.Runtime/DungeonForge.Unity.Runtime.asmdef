@@ -3,8 +3,7 @@
   "rootNamespace": "DungeonForge.Unity.Runtime",
   "references": [
     "DungeonForge.Core",
-    "DungeonForge.Generation",
-    "DungeonForge.Serialization"
+    "DungeonForge.Generation"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
