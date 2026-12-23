@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Initial generation algorithms (M3): `IRoomPlacer` with `RandomRoomPlacer` (rejection sampling, attempt budget) and
+  `BspRoomPlacer` (leaf-at-a-time partitioning with integer split ratios); `IRoomConnector` with `RoomLink` and
+  `SequentialConnector`; `PlacementRequest`; `RoomPlacementStage`, `DungeonAssemblyStage`, `GenerationResultStage`;
+  `DungeonGenerator` facade with `CreateRandom` / `CreateBsp`.
+- Shortfall and under-connectivity are reported as structured diagnostics (`layout.room-shortfall`,
+  `topology.under-connected`) instead of throwing.
+- 32 algorithm, stage, and end-to-end tests, plus multi-seed invariant tests over 30 seeds per algorithm and pinned
+  dungeon fingerprints for cross-process determinism.
+- ADR-0014 (room placement strategies) and ADR-0015 (assembly and connector contract).
+- README quick start showing the whole path from settings to rooms.
+
 - Generation infrastructure (M2): `IRandomSource` and the PCG32 (`XSH-RR`) implementation, pinned by reference
   vectors produced by an independent implementation; `SeedDerivation.Derive(seed, stageId)` for per-stage streams
   (FNV-1a + splitmix64 finalizer, deliberately not `string.GetHashCode`); `IntRange`, `GenerationSettings`,
