@@ -52,6 +52,31 @@ GeneratorSettings + seed
 
 A result with validation errors is **not** a success; callers receive diagnostics and must handle them.
 
+## Domain model (implemented, M1)
+
+`DungeonForge.Core` currently contains the model every later stage builds on. All of it is immutable; see ADR-0012 for
+why.
+
+| Type | Namespace | Role |
+|---|---|---|
+| `GridPoint` | `Core.Geometry` | Integer cell coordinate |
+| `GridRect` | `Core.Geometry` | Half-open rectangle: `X`/`Y` inclusive, `Right`/`Bottom` exclusive |
+| `RoomId`, `ConnectionId` | `Core.Rooms`, `Core.Topology` | Strongly typed identifiers, so the two cannot be mixed |
+| `RoomRole` | `Core.Rooms` | Open string-keyed role with the seven 1.0 roles as static properties |
+| `Room` | `Core.Rooms` | Identifier + footprint + role; `WithRole` returns a copy |
+| `Connection` | `Core.Topology` | Undirected edge with canonical endpoint order; carries no geometry |
+| `DungeonGraph` | `Core.Topology` | Topology: adjacency, degree, reachability, connected components |
+| `LogicalDungeon` | `Core` | Aggregate: bounds + graph; the authoritative generation output |
+| `LogicalDungeonBuilder` | `Core` | Incremental construction with insertion-order identifiers and snapshot semantics |
+
+Two boundaries are deliberate:
+
+- **Structure is enforced, quality is not.** `DungeonGraph` rejects duplicate identifiers, dangling endpoints,
+  self-connections, and duplicate edges. It accepts overlapping rooms, rooms outside the dungeon bounds, and
+  disconnected graphs, because validation has to be able to describe a bad dungeon.
+- **Every collection is deterministically ordered.** Rooms and connections by identifier, neighbours by room
+  identifier, components by lowest room identifier — independent of the order the caller supplied.
+
 ## Key invariants
 
 | Invariant | Enforced by |
@@ -64,6 +89,9 @@ A result with validation errors is **not** a success; callers receive diagnostic
 | Determinism per seed | per-stage seed derivation (ADR-0007), determinism tests from M2 |
 | ADRs follow the required template | `AdrDocumentationTests` |
 | Unity asmdefs valid and correctly separated | `UnityPackageStructureTests` |
+| Graph structure valid (unique ids, existing endpoints, no self/duplicate edges) | `DungeonGraph` construction |
+| Collection enumeration order deterministic | identifier ordering in `DungeonGraph` |
+| Model stays immutable once built | sealed records + read-only collections (`DungeonGraphTests`) |
 
 ## Deliberate simplifications
 

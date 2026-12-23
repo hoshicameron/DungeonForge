@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Core domain model (M1): `GridPoint` and `GridRect` spatial primitives with half-open bounds; `RoomId`,
+  `ConnectionId`, `RoomRole`, `Room`; `Connection` as an undirected edge with canonical endpoint order;
+  `DungeonGraph` with structural validation, adjacency, degree, reachability and connected components;
+  `LogicalDungeon` and `LogicalDungeonBuilder`.
+- ADR-0012 records the domain model decisions: immutable entities, open string-keyed room roles, rectangular geometry,
+  structure-enforced-but-quality-permitted construction, and deferred connection kinds.
+- 78 domain model tests, including construction guards, deterministic enumeration order, and read-only collections.
 - Canonical documentation: `DUNGEONFORGE_SPEC.md` (product baseline) and `OPENHANDS_INSTRUCTIONS.md`
   (engineering governance).
 - Solution and project structure for `netstandard2.1` libraries (`Core`, `Generation`, `Serialization`)

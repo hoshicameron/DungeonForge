@@ -17,6 +17,7 @@ Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tes
 | [ADR-0009](ADR-0009-repository-structure.md) | Repository structure | Accepted |
 | [ADR-0010](ADR-0010-build-and-toolchain-strategy.md) | Build and toolchain strategy | Accepted |
 | [ADR-0011](ADR-0011-testing-and-quality-gates.md) | Testing and quality gates | Accepted |
+| [ADR-0012](ADR-0012-domain-model-shape.md) | Domain model shape | Accepted |
 
 ## Conventions
 
