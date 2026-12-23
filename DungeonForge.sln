@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Generation.Tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Integration.Tests", "tests\DungeonForge.Integration.Tests\DungeonForge.Integration.Tests.csproj", "{2DA5672A-A467-4793-B5BF-E1C1EB647540}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Package", "tools\DungeonForge.Package\DungeonForge.Package.csproj", "{7C1E5B44-2F1A-4C6E-9B3D-5A0F8E2C7D11}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Performance.Tests", "tests\DungeonForge.Performance.Tests\DungeonForge.Performance.Tests.csproj", "{3B7766DE-D99B-444D-A8E5-356C9929BC1B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DungeonForge.Serialization.Tests", "tests\DungeonForge.Serialization.Tests\DungeonForge.Serialization.Tests.csproj", "{BF95996E-5BE1-4A70-8747-05A88BE4DC4E}"
@@ -117,6 +119,10 @@ Global
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Debug|x64.Build.0 = Debug|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Debug|x86.ActiveCfg = Debug|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Debug|x86.Build.0 = Debug|Any CPU
+		{7C1E5B44-2F1A-4C6E-9B3D-5A0F8E2C7D11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C1E5B44-2F1A-4C6E-9B3D-5A0F8E2C7D11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C1E5B44-2F1A-4C6E-9B3D-5A0F8E2C7D11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C1E5B44-2F1A-4C6E-9B3D-5A0F8E2C7D11}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3B7766DE-D99B-444D-A8E5-356C9929BC1B}.Release|x64.ActiveCfg = Release|Any CPU

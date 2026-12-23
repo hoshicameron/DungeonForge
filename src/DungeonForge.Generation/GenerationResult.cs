@@ -91,6 +91,11 @@ namespace DungeonForge.Generation
         /// <summary>
         /// Gets the produced dungeon, or <see langword="null"/> when generation failed before one existed.
         /// </summary>
+        /// <remarks>
+        /// A failed result can still carry a dungeon: when a constraint rejected every attempt, the last rejected
+        /// dungeon is kept so the caller can inspect it (ADR-0013). Check <see cref="Succeeded"/> before treating this
+        /// as a valid level - a rejected dungeon never passed validation (AUD-012).
+        /// </remarks>
         public LogicalDungeon? Dungeon { get; }
 
         /// <summary>

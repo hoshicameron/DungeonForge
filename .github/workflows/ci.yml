@@ -85,3 +85,27 @@ jobs:
 
       - name: Build benchmark project
         run: dotnet build tests/DungeonForge.Performance.Tests/DungeonForge.Performance.Tests.csproj --configuration Release -warnaserror
+
+  unity-package:
+    name: Unity package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check assembly definitions
+        run: dotnet run --project tools/DungeonForge.Package --configuration Release -- --help
+
+      - name: Build and verify package
+        run: dotnet run --project tools/DungeonForge.Package --configuration Release -- --output artifacts
+
+      - name: Upload package archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: DungeonForge-unity-package
+          path: artifacts/DungeonForge-*.zip
+          if-no-files-found: error

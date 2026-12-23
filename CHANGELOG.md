@@ -6,36 +6,73 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.1.0] - 2026-12-23
+
+Remediation of the independent v1.0.0 audit, plus distribution. 21 of 23 findings closed; AUD-011 stays open until the
+package is verified in a Unity Editor, and AUD-012 is deferred to 2.0. See
+[the remediation status](docs/audits/v1.0.0/remediation-status.md) and the
+[v1.1.0 release report](docs/reports/v1.1.0-release-report.md).
+
 ### Added
 
-- Independent technical audit of v1.0.0: `docs/audits/v1.0.0/` (verdict, four area reports, findings register
-  AUD-001…AUD-023, remediation plan).
-- Benchmarks now cover small (64×48), large (200×160) and world-sized (800×600) dungeons for generation, rasterization,
-  render-plan construction, serialization, and the full load-time path (AUD-010).
-- Fingerprints for the cellular-automata and random-walk placers, so every built-in algorithm has a pinned
-  cross-process determinism check (AUD-018).
+- Unity package `com.dungeonforge.runtime`: `src/package.json` makes `src/` an installable UPM package, so a project can
+  add `https://github.com/hoshicameron/DungeonForge.git?path=src#v1.1.0` instead of copying files (AUD-003, ADR-0024).
+- `tools/DungeonForge.Package`: builds the package, validates the assembly-definition graph, compiles each
+  engine-independent library with no repository build infrastructure in scope, and writes a reproducible archive with a
+  per-file hash manifest.
+- CI job `unity-package`, which runs the packager and uploads the archive.
+- Assembly definitions for `DungeonForge.Core`, `DungeonForge.Generation`, and `DungeonForge.Serialization`, all with
+  `noEngineReferences: true` (AUD-001).
+- `RequiredRole` with a minimum room count, and `RequiredRolesValidator.WithRoomThresholds(...)` (AUD-007).
+- `DungeonRolePrefab(string role, GameObject prefab)` and a `DungeonRoomSpawner.Prefabs` setter, so role bindings can be
+  built from code (AUD-006).
+- `DungeonRoomSpawner.Clear()`, which destroys exactly what the spawner created (AUD-005).
+- `DungeonTilemapPainter.ClearAll()`; `Clear()` now clears only painted cells (AUD-015).
+- `DungeonGenerationSettings` support in the editor preview window (AUD-021).
+- Benchmarks at 64x48, 200x160 and 800x600 for generation, rasterization, render-plan construction, serialization, and
+  the full load-time path, with memory diagnostics (AUD-010).
+- Determinism fingerprints for the cellular-automata and random-walk placers (AUD-018).
+- `docs/guides/installation.md`, `docs/guides/release-checklist.md`, `docs/reports/v1.1.0-release-report.md`, and
+  `docs/audits/v1.0.0/remediation-status.md`.
+- `DiagnosticIdentifierDocumentationTests`, which fails when documentation quotes a diagnostic identifier the source does
+  not define (AUD-009).
+- `UnityPackageBuildTests`, which check the shipped package layout, manifest version, asmdef graph, and archive
+  reproducibility (AUD-003).
 
 ### Changed
 
-- `RequiredRolesValidator` takes `RequiredRole` requirements with a minimum room count, and `DungeonValidator.Default`
-  no longer requires an exit in a one-room dungeon. `RequiredRolesValidator.WithRoomThresholds(...)` is the factory for
-  the new form (AUD-007).
-- `BspPlacementSettings.MaxDepth` is a minimum recursion depth: the placer raises it when the requested room count needs
-  more leaves, instead of silently capping the count at `2^MaxDepth` (AUD-008).
-- `DungeonRenderPlan.Tiles` and `.Rooms` return a cached view instead of allocating one per property read (AUD-014).
-- Wall placement dilates outward from floor instead of scanning every void cell, which cut rasterization time by 4.7× at
-  64×48 and 3× at 800×600 on the audit's workloads (AUD-010).
-- `GeneratorVersion.CurrentValue` is now `1.1.0`: one-room dungeons succeed and BSP honours room counts above
-  `2^MaxDepth`, so output can differ from 1.0.0 for those configurations (ADR-0007).
+- `GeneratorVersion.CurrentValue` is `1.1.0`: one-room dungeons succeed and BSP honours room counts above `2^MaxDepth`,
+  so output can differ from 1.0.0 for those configurations (ADR-0007).
+- `BspPlacementSettings.MaxDepth` is a minimum recursion depth rather than a cap (AUD-008).
+- `DungeonGeneratorBehaviour.Generate()` returns `false` and logs diagnostics instead of throwing on invalid inspector
+  configuration; a failed regeneration clears the previous result (AUD-004).
+- The runtime assembly definition no longer references `DungeonForge.Serialization`, which it never used (AUD-020).
+- `DungeonRenderPlan.Tiles` and `.Rooms` return cached views instead of allocating on every access (AUD-014).
+- Wall placement dilates outward from floor instead of scanning every void cell: rasterization is 4.7x faster at 64x48
+  and 3.1x faster at 800x600 on the audit's workloads (AUD-010).
+- The `IsExternalInit` shim lives in `src/DungeonForge.Core/Compatibility/`, inside the tree a Unity project imports
+  (AUD-002).
+- `GenerationPipelineBuilder.Build` rejects two stages that share an identifier, which would have shared one random
+  stream (AUD-016).
+- The v1.0.0 report's validator count is corrected to six plus the composite (AUD-023).
 
 ### Fixed
 
-- `RasterizationSettings` documentation said an even corridor width behaves like the odd width below it; widths 2 and 3
-  both carve three cells (AUD-013).
-- `GenerationPipelineBuilder.Build` rejects two stages that share an identifier, which would have made them share one
-  random stream (AUD-016).
+- One-room dungeons no longer fail with a missing exit role (AUD-007).
 - A constraint that rejects a dungeon without reporting a diagnostic now throws instead of silently discarding the
   attempt (AUD-017).
+- `RasterizationSettings` documentation said an even corridor width behaves like the odd width below it; widths 2 and 3
+  both carve three cells (AUD-013).
+- The Unity troubleshooting table listed two identifiers no validator emits (AUD-009).
+
+### Known limitations
+
+- Unity runtime compatibility is still **not verified**; no Unity Editor is available in this environment (AUD-011).
+- A failed `GenerationResult` can still carry the rejected dungeon. Documented on the property; the API change is
+  deferred to 2.0 (AUD-012).
+- No Unity sample scene ships: scene assets cannot be authored credibly without an Editor.
 
 ## [1.0.0] - 2026-12-23
 

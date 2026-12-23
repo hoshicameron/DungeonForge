@@ -3,12 +3,25 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: v1.0.0 — M0–M7 complete.**
-> The library is feature complete — four placement algorithms, spanning-tree connectivity with loops, role assignment, a
-> fixed validator set, constraint-driven retries, tile-grid rasterization, and versioned JSON, all deterministic from an
-> explicit seed — and the Unity adapter that consumes it is implemented. Unity runtime compatibility is **not verified**
-> in a real Editor; see [Unity compatibility](#unity-compatibility--read-this-before-relying-on-it). See
-> [Roadmap](#roadmap) or the [v1.0.0 completion report](docs/reports/v1.0.0-release-report.md).
+> **Status: v1.1.0 — M0–M7 complete, audit remediated, installable.**
+> Four placement algorithms, spanning-tree connectivity with loops, role assignment, a fixed validator set,
+> constraint-driven retries, tile-grid rasterization, and versioned JSON — all deterministic from an explicit seed — plus
+> a Unity adapter, packaged as a Unity package you install from git or a release archive. Unity runtime compatibility is
+> **not verified** in a real Editor; see
+> [Unity compatibility](#unity-compatibility--read-this-before-relying-on-it). See [Roadmap](#roadmap) and the
+> [v1.1.0 release report](docs/reports/v1.1.0-release-report.md).
+
+## Install
+
+In Unity (2022.3 LTS or Unity 6), add the package by git URL:
+
+```text
+https://github.com/hoshicameron/DungeonForge.git?path=src#v1.1.0
+```
+
+Window ▸ Package Manager ▸ **+** ▸ *Add package from git URL*. Prefer a release archive? Download
+`DungeonForge-1.1.0.zip` and use *Add package from disk*. Full instructions, requirements, and troubleshooting are in
+[docs/guides/installation.md](docs/guides/installation.md).
 
 ## What it is
 
@@ -25,9 +38,10 @@ engines to consume.
 | Testing | NUnit |
 | Benchmarking | BenchmarkDotNet |
 | Serialization | Versioned JSON (behind an abstraction) |
+| Distribution | Unity package `com.dungeonforge.runtime` (UPM, git URL or archive) |
 | License | MIT |
 
-## Quick start
+## Quick start (no Unity needed)
 
 ```csharp
 using DungeonForge.Core.Geometry;
@@ -126,6 +140,7 @@ failure behaviour.
 
 ```text
 src/
+  package.json                  Unity package manifest (the folder is the UPM package root)
   DungeonForge.Core/            domain model, spatial primitives, contracts   (netstandard2.1)
   DungeonForge.Generation/      RNG, pipeline, algorithms, constraints,        (netstandard2.1)
                                 rasterization, render plan
@@ -140,7 +155,9 @@ tests/
   DungeonForge.Performance.Tests/        BenchmarkDotNet console project
 samples/
   DungeonForge.Sample/          console walkthrough: generate, print, save, reload, verify
-docs/{adr,architecture,guides}   build/   .github/workflows/
+tools/
+  DungeonForge.Package/         builds and verifies the distributable Unity package
+docs/{adr,architecture,guides,reports,audits}   build/   .github/workflows/
 ```
 
 The Unity projects are intentionally **not** part of the .NET solution: they require `UnityEngine` and are compiled by
@@ -158,7 +175,14 @@ dotnet build --configuration Release -warnaserror
 dotnet test  --configuration Release
 ```
 
-Benchmarks (BenchmarkDotNet; generation at two sizes, rasterization, render plan, JSON round trip):
+Build the Unity package — checks the assembly-definition graph, assembles the layout, compiles each library with no
+repository build infrastructure in scope, and writes a reproducible archive:
+
+```bash
+dotnet run --project tools/DungeonForge.Package -c Release -- --output artifacts
+```
+
+Benchmarks (BenchmarkDotNet; generation, rasterization, render plan, JSON round trip at three sizes):
 
 ```bash
 dotnet run --project tests/DungeonForge.Performance.Tests -c Release
@@ -177,7 +201,8 @@ dotnet run --project samples/DungeonForge.Sample -c Release -- --seed 7
 integration layer is validated in three tiers:
 
 1. **Structural (automated)** — library assemblies must not reference Unity assemblies; `.asmdef` files must be valid,
-   correctly separated, and player-compatible.
+   correctly separated, player-compatible, and every reference must resolve; each engine-independent library must
+   compile with no repository build infrastructure in scope.
 2. **Compiled against stubs (automated)** — the adapter sources in `src/DungeonForge.Unity.*` are compiled against a
    stub of the Unity API surface and tested for behaviour: settings mapping, generation, error logging, tile mapping,
    spawn placement, editor preview. This proves adapter logic; it proves nothing about Unity itself
@@ -202,7 +227,8 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M6 | Rasterization and versioned serialization | ✅ Complete |
 | M7 | Unity integration and tooling, manual Unity verification | ✅ Complete (Editor verification pending) |
 
-Release: **v1.0.0** — see the [completion report](docs/reports/v1.0.0-release-report.md) for evidence and open items.
+Release: **v1.1.0** — see the [release report](docs/reports/v1.1.0-release-report.md) for evidence and open items.
+The v1.0.0 [completion report](docs/reports/v1.0.0-release-report.md) remains as the milestone record.
 
 ## Documentation
 
@@ -211,10 +237,14 @@ Release: **v1.0.0** — see the [completion report](docs/reports/v1.0.0-release-
 - [Architecture overview](docs/architecture/overview.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Toolchain record](docs/guides/toolchain.md)
+- [Installation guide](docs/guides/installation.md)
 - [Unity integration guide](docs/guides/unity-integration.md)
 - [Unity verification checklist](docs/guides/unity-verification.md)
+- [Release checklist](docs/guides/release-checklist.md)
+- [v1.1.0 release report](docs/reports/v1.1.0-release-report.md)
 - [v1.0.0 completion report](docs/reports/v1.0.0-release-report.md)
 - [v1.0.0 independent technical audit](docs/audits/v1.0.0/README.md) — verdict, findings, remediation plan
+- [Audit remediation status](docs/audits/v1.0.0/remediation-status.md) — every finding, and what happened to it
 - [Changelog](CHANGELOG.md)
 
 ## License
