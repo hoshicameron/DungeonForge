@@ -124,6 +124,9 @@ Three properties matter for everything that follows:
 | `GenerationResultStage` | `Generation.Stages` | Dungeon + diagnostics → `GenerationResult` |
 | `IDungeonValidator` | `Generation.Validation` | Reports violations (bounds, spacing, connectivity, count, roles) |
 | `IGenerationConstraint` | `Generation.Constraints` | Rejects an attempt so the generator retries with a derived seed |
+| `IDungeonRasterizer` / `CorridorRasterizer` | `Generation.Rasterization` | Logical dungeon → `TileGrid`; deterministic, no randomness |
+| `TileGrid` / `TileKind` | `Generation.Rasterization` | Derived tile view in dungeon coordinates |
+| `IDungeonSerializer` / `DungeonJsonSerializer` | `DungeonForge.Serialization` | Versioned JSON for settings, dungeons, and documents |
 | `DungeonGenerator` | `Generation` | Ready-made pipelines: `CreateRandom` / `CreateBsp` / `CreateCellularAutomata` / `CreateRandomWalk` / `Create` |
 
 The pipeline for a default run is three stages:
@@ -170,6 +173,8 @@ spanning tree with loops, and no stage, setting, or test needed restructuring.
 | A successful result is validated | `ValidationStage` is part of every generated pipeline |
 | A successful result has exactly one start and one exit | `RoleAssignmentStage` + `validation.required-roles` |
 | Constraints either hold or the result fails | retry loop in `DungeonGenerator`, `constraints.exhausted` |
+| The grid never disagrees with the logical model | rasterization reads the dungeon and never writes to it |
+| A saved dungeon reloads identically | round-trip tests over generated dungeons and `ulong` seeds |
 
 ## Deliberate simplifications
 

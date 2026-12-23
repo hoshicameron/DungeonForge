@@ -8,6 +8,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Rasterization (M6): `TileKind`, `TileGrid` (dungeon-coordinate tiles, `ToAscii`), `RasterizationSettings`,
+  `IDungeonRasterizer`, and `CorridorRasterizer` (rooms, L-shaped corridors, doors, 8-connected walls); corridors never
+  overwrite room interiors.
+- Versioned JSON serialization (M6): `IDungeonSerializer`, `DungeonJsonSerializer` (System.Text.Json `Utf8JsonWriter` /
+  `JsonDocument`, no reflection), `DungeonDocument`, `DungeonFormat`, `DungeonSerializationException`; separate
+  `dungeonforge.settings`, `dungeonforge.dungeon`, and `dungeonforge.document` formats with an explicit version-rejection
+  policy and `ulong` seeds written as strings.
+- 19 rasterization tests, 19 serialization tests including a pinned JSON shape, and 5 integration tests covering
+  grid connectivity per seed and JSON round trips.
+- `System.Text.Json` 8.0.5 added to `DungeonForge.Serialization` only; Core and Generation remain dependency-free.
+- ADR-0020 (rasterization) and ADR-0021 (serialization, including the Unity dependency assessment).
+
 - Constraints and validation (M5): `IDungeonValidator` with bounds, spacing, connectivity, room-count, required-role, and
   role-uniqueness validators plus a composite and a documented default set; `ValidationStage` in every generated
   pipeline; `IGenerationConstraint` with `RequiredRolesConstraint` and `LoopConstraint`; deterministic constraint retries

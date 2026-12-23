@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DungeonForge.Core\DungeonForge.Core.csproj" />
     <ProjectReference Include="..\DungeonForge.Generation\DungeonForge.Generation.csproj" />
   </ItemGroup>
