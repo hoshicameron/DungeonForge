@@ -8,6 +8,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Unity integration (M7): `DungeonForge.Unity.Runtime` gains `DungeonGenerationSettings` (a `ScriptableObject` covering
+  seed, bounds, room ranges, spacing, wall thickness, and corridor width), `DungeonGeneratorBehaviour` (generates,
+  rasterizes, and builds a plan; logs structured diagnostics; supports `Random`, `Bsp`, `CellularAutomata`, `RandomWalk`),
+  `DungeonTilemapPainter`, and `DungeonRoomSpawner`. `DungeonForge.Unity.Editor` gains `DungeonPreviewWindow`
+  (ASCII preview and JSON export from the same library code the runtime uses).
+- Render plan (M7): `DungeonRenderPlan`, `TilePlacement`, and `RoomSpawn` in `Generation.Presentation` — an ordered,
+  engine-agnostic description of what a host should place, so adapters contain no generation logic (ADR-0022).
+- `DungeonForge.Unity.Compatibility.Tests`: the adapter sources are compiled against a stub of the Unity API surface and
+  tested for settings mapping, generation, error logging, tile mapping, spawn placement, and editor preview (34 tests,
+  ADR-0023).
+- `samples/DungeonForge.Sample`: console walkthrough that generates, prints an ASCII map, saves JSON, reloads it, and
+  verifies the reload is identical; exits non-zero on failure and runs in CI as a smoke test.
+- `PipelineBenchmarks`: BenchmarkDotNet measurements for generation at two sizes, rasterization, render plan, and JSON
+  round trip.
+- `docs/guides/unity-integration.md`; ADR-0022 (render plan boundary) and ADR-0023 (stub-compiled adapter verification).
+
+### Fixed
+
+- `CellularAutomataRoomPlacer` now retries with a fresh automaton mask (up to 8) when the first mask yields fewer rooms
+  than requested. In tight bounds (for example 72×40 with 8–10 rooms) it previously reported `layout.room-shortfall` for
+  a large share of seeds. Generation output for affected seeds changes; no generator version bump, because the change
+  restores the requested room count rather than altering the format.
+- `DungeonGeneratorBehaviour.Generate()` returns `false` **and logs an error** when no settings asset is assigned; it
+  previously returned `false` silently. A failed generation clears `Dungeon`, `Grid`, and `Plan` instead of leaving stale
+  data, while `Result` keeps the diagnostics and the rejected dungeon.
+- `IsExternalInit` is now a single shared source file in `build/`, included by every `netstandard2.1` project, instead of
+  a copy per assembly.
+
 - Rasterization (M6): `TileKind`, `TileGrid` (dungeon-coordinate tiles, `ToAscii`), `RasterizationSettings`,
   `IDungeonRasterizer`, and `CorridorRasterizer` (rooms, L-shaped corridors, doors, 8-connected walls); corridors never
   overwrite room interiors.

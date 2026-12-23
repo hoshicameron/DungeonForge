@@ -1,7 +1,11 @@
 {
   "name": "DungeonForge.Unity.Runtime",
   "rootNamespace": "DungeonForge.Unity.Runtime",
-  "references": [],
+  "references": [
+    "DungeonForge.Core",
+    "DungeonForge.Generation",
+    "DungeonForge.Serialization"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

@@ -177,3 +177,6 @@ Thumbs.db
 
 # Local tooling
 .agent_tmp/
+
+# Sample output
+dungeon.json

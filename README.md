@@ -3,10 +3,12 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M6 (rasterization and serialization) complete.**
-> The engine-independent library is feature complete: four placement algorithms, spanning-tree connectivity with loops,
-> role assignment, a fixed validator set, constraint-driven retries, tile-grid rasterization, and versioned JSON — all
-> deterministic from an explicit seed. Unity integration arrives at M7. See [Roadmap](#roadmap).
+> **Status: M7 (Unity integration) complete.**
+> The library is feature complete — four placement algorithms, spanning-tree connectivity with loops, role assignment, a
+> fixed validator set, constraint-driven retries, tile-grid rasterization, and versioned JSON, all deterministic from an
+> explicit seed — and the Unity adapter that consumes it is implemented. Unity runtime compatibility is **not verified**
+> in a real Editor; see [Unity compatibility](#unity-compatibility--read-this-before-relying-on-it). See
+> [Roadmap](#roadmap).
 
 ## What it is
 
@@ -83,6 +85,34 @@ var json = new DungeonJsonSerializer().Serialize(
     new DungeonDocument(result.Version, result.Settings, result.Dungeon!));
 ```
 
+In Unity, generation, painting, and spawning are three components plus a settings asset; the library decides what goes
+where through an engine-agnostic render plan:
+
+```csharp
+using DungeonForge.Unity.Runtime;
+
+public sealed class DungeonBootstrap : MonoBehaviour
+{
+    [SerializeField] private DungeonGeneratorBehaviour generator;
+    [SerializeField] private DungeonTilemapPainter painter;
+    [SerializeField] private DungeonRoomSpawner spawner;
+
+    private void Start()
+    {
+        if (!generator.Generate())
+        {
+            return; // Diagnostics are already in the Console.
+        }
+
+        painter.Paint(generator.Plan!);
+        spawner.Spawn(generator.Plan!);
+    }
+}
+```
+
+See [docs/guides/unity-integration.md](docs/guides/unity-integration.md) for the scene setup, coordinate mapping, and
+failure behaviour.
+
 ## Non-negotiables
 
 1. **Determinism.** Same seed + configuration + generator version ⇒ same dungeon. No ambient randomness.
@@ -97,20 +127,26 @@ var json = new DungeonJsonSerializer().Serialize(
 ```text
 src/
   DungeonForge.Core/            domain model, spatial primitives, contracts   (netstandard2.1)
-  DungeonForge.Generation/      RNG, pipeline, algorithms, constraints        (netstandard2.1)
+  DungeonForge.Generation/      RNG, pipeline, algorithms, constraints,        (netstandard2.1)
+                                rasterization, render plan
   DungeonForge.Serialization/   versioned persistence                         (netstandard2.1)
   DungeonForge.Unity.Runtime/   Unity runtime adapter (asmdef, compiled by Unity)
   DungeonForge.Unity.Editor/    Unity editor tooling  (asmdef, compiled by Unity)
 tests/
-  DungeonForge.Core.Tests/         unit tests + engine-independence guards
-  DungeonForge.Generation.Tests/   generation tests + dependency-boundary guards
-  DungeonForge.Integration.Tests/  pipelines, serialization, structure validation
-  DungeonForge.Performance.Tests/  BenchmarkDotNet console project
-docs/{adr,architecture,guides}   samples/   .github/workflows/
+  DungeonForge.Core.Tests/               unit tests + engine-independence guards
+  DungeonForge.Generation.Tests/         generation tests + dependency-boundary guards
+  DungeonForge.Integration.Tests/        pipelines, serialization, structure validation
+  DungeonForge.Unity.Compatibility.Tests/ adapter compiled and tested against Unity API stubs
+  DungeonForge.Performance.Tests/        BenchmarkDotNet console project
+samples/
+  DungeonForge.Sample/          console walkthrough: generate, print, save, reload, verify
+docs/{adr,architecture,guides}   build/   .github/workflows/
 ```
 
 The Unity projects are intentionally **not** part of the .NET solution: they require `UnityEngine` and are compiled by
-Unity. See [ADR-0009](docs/adr/ADR-0009-repository-structure.md).
+Unity. See [ADR-0009](docs/adr/ADR-0009-repository-structure.md). Their sources are compiled by
+`DungeonForge.Unity.Compatibility.Tests` against a stub of the Unity API, so adapter logic is covered in CI
+([ADR-0023](docs/adr/ADR-0023-stub-compiled-unity-verification.md)).
 
 ## Build and test
 
@@ -122,21 +158,33 @@ dotnet build --configuration Release -warnaserror
 dotnet test  --configuration Release
 ```
 
-Benchmarks (no benchmarks are defined yet):
+Benchmarks (BenchmarkDotNet; generation at two sizes, rasterization, render plan, JSON round trip):
 
 ```bash
 dotnet run --project tests/DungeonForge.Performance.Tests -c Release
 ```
 
+Sample walkthrough — generates, prints an ASCII map, saves JSON, reloads it, and proves the reload is identical. It
+exits non-zero on failure, so CI runs it as a smoke test:
+
+```bash
+dotnet run --project samples/DungeonForge.Sample -c Release -- --seed 7
+```
+
 ## Unity compatibility — read this before relying on it
 
 **Unity runtime compatibility is NOT verified.** Unity Editor is not available in the development environment, so the
-integration layer is validated *structurally only*:
+integration layer is validated in three tiers:
 
-- library assemblies must not reference Unity assemblies (automated),
-- `.asmdef` files must be valid, correctly separated, and player-compatible (automated),
-- a manual Editor checklist exists in [docs/guides/unity-verification.md](docs/guides/unity-verification.md) and must be
-  executed before any compatibility claim.
+1. **Structural (automated)** — library assemblies must not reference Unity assemblies; `.asmdef` files must be valid,
+   correctly separated, and player-compatible.
+2. **Compiled against stubs (automated)** — the adapter sources in `src/DungeonForge.Unity.*` are compiled against a
+   stub of the Unity API surface and tested for behaviour: settings mapping, generation, error logging, tile mapping,
+   spawn placement, editor preview. This proves adapter logic; it proves nothing about Unity itself
+   ([ADR-0023](docs/adr/ADR-0023-stub-compiled-unity-verification.md)).
+3. **Editor verification (manual)** — a checklist in
+   [docs/guides/unity-verification.md](docs/guides/unity-verification.md) must be executed in Unity 2022.3 LTS and
+   Unity 6 before any compatibility claim.
 
 Every statement in this repository is labelled **Verified**, **Structurally validated**, **Assumed**, or
 **Not tested**.
@@ -152,7 +200,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M4 | MST, loops, branching, dead ends, cellular automata, random walk | ✅ Complete |
 | M5 | Constraints and validation, failure reporting | ✅ Complete |
 | M6 | Rasterization and versioned serialization | ✅ Complete |
-| M7 | Unity integration and tooling, manual Unity verification | ⏳ Not started |
+| M7 | Unity integration and tooling, manual Unity verification | ✅ Complete (Editor verification pending) |
 
 ## Documentation
 
@@ -161,6 +209,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 - [Architecture overview](docs/architecture/overview.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Toolchain record](docs/guides/toolchain.md)
+- [Unity integration guide](docs/guides/unity-integration.md)
 - [Unity verification checklist](docs/guides/unity-verification.md)
 - [Changelog](CHANGELOG.md)
 

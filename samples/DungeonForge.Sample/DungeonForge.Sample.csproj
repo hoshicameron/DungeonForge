@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DungeonForge.Sample</RootNamespace>
+    <AssemblyName>DungeonForge.Sample</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DungeonForge.Core\DungeonForge.Core.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Generation\DungeonForge.Generation.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Serialization\DungeonForge.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>
