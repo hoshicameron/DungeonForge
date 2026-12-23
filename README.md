@@ -1,0 +1,109 @@
+# DungeonForge
+
+A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
+separate Unity integration layer.
+
+> **Status: M0 (project foundation) complete. No generation functionality is implemented yet.**
+> Domain code begins at M1. See [Roadmap](#roadmap).
+
+## What it is
+
+DungeonForge generates 2D top-down dungeons at **runtime** from an explicit seed and configuration. The logical
+dungeon (rooms, connections, topology, semantic roles) is authoritative; a rasterization stage derives a tile grid for
+engines to consume.
+
+| Property | Value |
+|---|---|
+| Language | C# (LangVersion 12) |
+| Core target | `netstandard2.1` |
+| Development / test target | `net10.0` |
+| Unity targets | Unity 2022.3 LTS, Unity 6 (.NET Standard 2.1 API profile) |
+| Testing | NUnit |
+| Benchmarking | BenchmarkDotNet |
+| Serialization | Versioned JSON (behind an abstraction) |
+| License | MIT |
+
+## Non-negotiables
+
+1. **Determinism.** Same seed + configuration + generator version ⇒ same dungeon. No ambient randomness.
+2. **Engine independence.** The core never references `UnityEngine`; Unity consumes it through an adapter.
+3. **Hybrid spatial model.** Logical model is authoritative; the grid is derived.
+4. **Constraints ≠ validation.** Constraints steer generation; validation evaluates the result and reports structured
+   diagnostics.
+5. **Invalid output is never reported as success.**
+
+## Repository layout
+
+```text
+src/
+  DungeonForge.Core/            domain model, spatial primitives, contracts   (netstandard2.1)
+  DungeonForge.Generation/      RNG, pipeline, algorithms, constraints        (netstandard2.1)
+  DungeonForge.Serialization/   versioned persistence                         (netstandard2.1)
+  DungeonForge.Unity.Runtime/   Unity runtime adapter (asmdef, compiled by Unity)
+  DungeonForge.Unity.Editor/    Unity editor tooling  (asmdef, compiled by Unity)
+tests/
+  DungeonForge.Core.Tests/         unit tests + engine-independence guards
+  DungeonForge.Generation.Tests/   generation tests + dependency-boundary guards
+  DungeonForge.Integration.Tests/  pipelines, serialization, structure validation
+  DungeonForge.Performance.Tests/  BenchmarkDotNet console project
+docs/{adr,architecture,guides}   samples/   .github/workflows/
+```
+
+The Unity projects are intentionally **not** part of the .NET solution: they require `UnityEngine` and are compiled by
+Unity. See [ADR-0009](docs/adr/ADR-0009-repository-structure.md).
+
+## Build and test
+
+Requires .NET SDK 10.0.405 (pinned in `global.json`); SDK 8.0.428 is used for compatibility builds.
+
+```bash
+dotnet restore
+dotnet build --configuration Release -warnaserror
+dotnet test  --configuration Release
+```
+
+Benchmarks (no benchmarks are defined yet):
+
+```bash
+dotnet run --project tests/DungeonForge.Performance.Tests -c Release
+```
+
+## Unity compatibility — read this before relying on it
+
+**Unity runtime compatibility is NOT verified.** Unity Editor is not available in the development environment, so the
+integration layer is validated *structurally only*:
+
+- library assemblies must not reference Unity assemblies (automated),
+- `.asmdef` files must be valid, correctly separated, and player-compatible (automated),
+- a manual Editor checklist exists in [docs/guides/unity-verification.md](docs/guides/unity-verification.md) and must be
+  executed before any compatibility claim.
+
+Every statement in this repository is labelled **Verified**, **Structurally validated**, **Assumed**, or
+**Not tested**.
+
+## Roadmap
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M0 | Project foundation, toolchain, CI, ADRs, build/test infrastructure | ✅ Complete |
+| M1 | Core domain model (logical dungeon, rooms, connections, graph) | ⏳ Not started (awaiting authorization) |
+| M2 | Generation infrastructure (RNG, pipeline contracts, configuration, results) | ⏳ Not started |
+| M3 | Random placement, BSP, basic connectivity | ⏳ Not started |
+| M4 | MST, loops, branching, dead ends, cellular automata, random walk | ⏳ Not started |
+| M5 | Constraints and validation, failure reporting | ⏳ Not started |
+| M6 | Rasterization and versioned serialization | ⏳ Not started |
+| M7 | Unity integration and tooling, manual Unity verification | ⏳ Not started |
+
+## Documentation
+
+- [Product & Architecture Specification](DUNGEONFORGE_SPEC.md) — authoritative product baseline
+- [Operating instructions](OPENHANDS_INSTRUCTIONS.md) — engineering governance and authorization boundaries
+- [Architecture overview](docs/architecture/overview.md)
+- [Architecture Decision Records](docs/adr/README.md)
+- [Toolchain record](docs/guides/toolchain.md)
+- [Unity verification checklist](docs/guides/unity-verification.md)
+- [Changelog](CHANGELOG.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

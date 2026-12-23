@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>DungeonForge.Serialization</RootNamespace>
+    <AssemblyName>DungeonForge.Serialization</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DungeonForge.Core\DungeonForge.Core.csproj" />
+    <ProjectReference Include="..\DungeonForge.Generation\DungeonForge.Generation.csproj" />
+  </ItemGroup>
+
+</Project>

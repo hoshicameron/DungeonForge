@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DungeonForge.Integration.Tests</RootNamespace>
+    <AssemblyName>DungeonForge.Integration.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DungeonForge.Core\DungeonForge.Core.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Generation\DungeonForge.Generation.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Serialization\DungeonForge.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>
