@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
+First release. The engine-independent library (M0–M6) and the Unity adapter (M7) are feature complete; Unity runtime
+compatibility is not verified in a real Editor. See `docs/reports/v1.0.0-release-report.md`.
+
 ### Added
 
 - Unity integration (M7): `DungeonForge.Unity.Runtime` gains `DungeonGenerationSettings` (a `ScriptableObject` covering

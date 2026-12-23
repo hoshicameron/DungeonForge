@@ -7,7 +7,9 @@
 | [`architecture/overview.md`](architecture/overview.md) | Layering, data flow, invariants, deliberate simplifications |
 | [`adr/README.md`](adr/README.md) | Architecture Decision Records index |
 | [`guides/toolchain.md`](guides/toolchain.md) | Installed SDKs, commands, package versions |
+| [`guides/unity-integration.md`](guides/unity-integration.md) | Unity adapter setup, coordinates, failure behaviour |
 | [`guides/unity-verification.md`](guides/unity-verification.md) | Manual Unity Editor verification checklist |
+| [`reports/v1.0.0-release-report.md`](reports/v1.0.0-release-report.md) | v1.0.0 completion report: evidence, limits, next steps |
 
 ## Documentation rules
 
