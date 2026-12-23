@@ -113,13 +113,25 @@ namespace DungeonForge.Generation.Pipeline
         /// </summary>
         /// <returns>The pipeline.</returns>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when no stage was added, or when the last stage does not produce a <see cref="GenerationResult"/>.
+        /// Thrown when no stage was added, when two stages share an identifier, or when the last stage does not produce a
+        /// <see cref="GenerationResult"/>.
         /// </exception>
         public GenerationPipeline Build()
         {
             if (_steps.Count == 0)
             {
                 throw new InvalidOperationException("A pipeline must contain at least one stage.");
+            }
+
+            var identifiers = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var step in _steps)
+            {
+                if (!identifiers.Add(step.Id))
+                {
+                    throw new InvalidOperationException(
+                        FormattableString.Invariant(
+                            $"Two stages use the identifier '{step.Id}'. Identifiers seed each stage's random stream, so duplicates would make two stages share one stream (AUD-016)."));
+                }
             }
 
             if (_steps[_steps.Count - 1].OutputType != typeof(GenerationResult))

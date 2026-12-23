@@ -10,6 +10,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Independent technical audit of v1.0.0: `docs/audits/v1.0.0/` (verdict, four area reports, findings register
   AUD-001…AUD-023, remediation plan).
+- Benchmarks now cover small (64×48), large (200×160) and world-sized (800×600) dungeons for generation, rasterization,
+  render-plan construction, serialization, and the full load-time path (AUD-010).
+- Fingerprints for the cellular-automata and random-walk placers, so every built-in algorithm has a pinned
+  cross-process determinism check (AUD-018).
+
+### Changed
+
+- `RequiredRolesValidator` takes `RequiredRole` requirements with a minimum room count, and `DungeonValidator.Default`
+  no longer requires an exit in a one-room dungeon. `RequiredRolesValidator.WithRoomThresholds(...)` is the factory for
+  the new form (AUD-007).
+- `BspPlacementSettings.MaxDepth` is a minimum recursion depth: the placer raises it when the requested room count needs
+  more leaves, instead of silently capping the count at `2^MaxDepth` (AUD-008).
+- `DungeonRenderPlan.Tiles` and `.Rooms` return a cached view instead of allocating one per property read (AUD-014).
+- Wall placement dilates outward from floor instead of scanning every void cell, which cut rasterization time by 4.7× at
+  64×48 and 3× at 800×600 on the audit's workloads (AUD-010).
+- `GeneratorVersion.CurrentValue` is now `1.1.0`: one-room dungeons succeed and BSP honours room counts above
+  `2^MaxDepth`, so output can differ from 1.0.0 for those configurations (ADR-0007).
+
+### Fixed
+
+- `RasterizationSettings` documentation said an even corridor width behaves like the odd width below it; widths 2 and 3
+  both carve three cells (AUD-013).
+- `GenerationPipelineBuilder.Build` rejects two stages that share an identifier, which would have made them share one
+  random stream (AUD-016).
+- A constraint that rejects a dungeon without reporting a diagnostic now throws instead of silently discarding the
+  attempt (AUD-017).
 
 ## [1.0.0] - 2026-12-23
 

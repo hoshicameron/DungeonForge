@@ -111,7 +111,7 @@ public sealed class GenerationInvariantTests
         // changes require a GeneratorVersion bump (ADR-0007).
         var result = DungeonGenerator.CreateBsp(Settings(20240601UL)).Generate();
 
-        AssertFingerprint(result, "f7c19663bd53c1f1d04f6a736f0a14ac07331263151384634d7e21e273738e96");
+        AssertFingerprint(result, "e726e3e50722422ae250e7e0fbf8a332a3a86dcadca9dfd7dd3740c01a281b75");
     }
 
     [Test]
@@ -119,7 +119,23 @@ public sealed class GenerationInvariantTests
     {
         var result = DungeonGenerator.CreateRandom(Settings(20240601UL)).Generate();
 
-        AssertFingerprint(result, "3e992444edd095b6a060e783554db6bdb823839d36828c56109e3d3b5b29bc4e");
+        AssertFingerprint(result, "e4b3c3570011fff495c4ed0a093b7cce4c8294546b6a010db10164ecd53431f8");
+    }
+
+    [Test]
+    public void CellularAutomataFingerprint_IsStable()
+    {
+        var result = DungeonGenerator.CreateCellularAutomata(Settings(20240601UL)).Generate();
+
+        AssertFingerprint(result, "3ae1572395903c813c2c6b85490124451194c6664ad130a30fc527d0d9940f5b");
+    }
+
+    [Test]
+    public void RandomWalkFingerprint_IsStable()
+    {
+        var result = DungeonGenerator.CreateRandomWalk(Settings(20240601UL)).Generate();
+
+        AssertFingerprint(result, "71cbff1341e7401277a47e7c73f17c2e8a7312875da082573430587199938a95");
     }
 
     private static void AssertValidDungeon(GenerationResult result, ulong seed)

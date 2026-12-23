@@ -92,6 +92,13 @@ namespace DungeonForge.Generation
             _roleSettings = roleSettings ?? new RoleAssignmentSettings();
             _validators = validators ?? DungeonValidator.Default();
             _constraints = constraints ?? Array.Empty<IGenerationConstraint>();
+            for (var index = 0; index < _constraints.Count; index++)
+            {
+                if (_constraints[index] is null)
+                {
+                    throw new ArgumentNullException(nameof(constraints), $"Constraint at index {index} is null.");
+                }
+            }
             MaxAttempts = maxAttempts;
         }
 
@@ -269,10 +276,20 @@ namespace DungeonForge.Generation
             var violations = new List<Diagnostic>();
             foreach (var constraint in _constraints)
             {
-                if (!constraint.IsSatisfied(dungeon, out var violation) && violation is not null)
+                if (constraint.IsSatisfied(dungeon, out var violation))
                 {
-                    violations.Add(violation);
+                    continue;
                 }
+
+                // A rejection without a diagnostic would silently discard an attempt, so it is a contract violation.
+                if (violation is null)
+                {
+                    throw new InvalidOperationException(
+                        FormattableString.Invariant(
+                            $"Constraint '{constraint.Id}' rejected a dungeon without reporting a diagnostic (AUD-017)."));
+                }
+
+                violations.Add(violation);
             }
 
             return violations;

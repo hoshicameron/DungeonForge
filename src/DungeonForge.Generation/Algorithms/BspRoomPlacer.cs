@@ -17,7 +17,10 @@ namespace DungeonForge.Generation.Algorithms
         /// <summary>
         /// Initializes a new instance of the <see cref="BspPlacementSettings"/> class.
         /// </summary>
-        /// <param name="maxDepth">Maximum recursion depth of the partitioning; caps the number of leaves at 2^depth.</param>
+        /// <param name="maxDepth">
+        /// Minimum recursion depth of the partitioning. The placer raises it automatically when the requested room count
+        /// needs more leaves than <c>2^maxDepth</c>, so this value never silently caps the room count (AUD-008).
+        /// </param>
         /// <param name="minimumLeafSize">Smallest leaf side, in cells, that may be produced by a split.</param>
         /// <param name="minimumSplitPercent">Lower bound of the split position, as a percentage of the leaf extent.</param>
         /// <param name="maximumSplitPercent">Upper bound of the split position, as a percentage of the leaf extent.</param>
@@ -53,8 +56,13 @@ namespace DungeonForge.Generation.Algorithms
         }
 
         /// <summary>
-        /// Gets the maximum recursion depth.
+        /// Gets the minimum recursion depth.
         /// </summary>
+        /// <remarks>
+        /// This is a floor, not a ceiling: <see cref="BspRoomPlacer"/> uses the larger of this value and the depth the
+        /// requested room count needs. The space available still bounds the result, which is why a request can produce
+        /// fewer rooms than asked for.
+        /// </remarks>
         public int MaxDepth { get; }
 
         /// <summary>
@@ -120,7 +128,7 @@ namespace DungeonForge.Generation.Algorithms
 
             var target = random.NextIntInclusive(request.RoomCount.Min, request.RoomCount.Max);
             var leaves = new List<GridRect>();
-            Partition(leaves, target, request.Bounds, random);
+            Partition(leaves, target, request.Bounds, DepthFor(target), random);
 
             var rooms = new List<GridRect>();
             foreach (var leaf in leaves)
@@ -149,7 +157,7 @@ namespace DungeonForge.Generation.Algorithms
         /// Splitting one leaf at a time is what keeps the leaf count exact: a recursive descent can only discover that
         /// the target was reached after it has already added sibling leaves, which overshoots the requested count.
         /// </remarks>
-        private void Partition(List<GridRect> leaves, int target, GridRect bounds, IRandomSource random)
+        private void Partition(List<GridRect> leaves, int target, GridRect bounds, int depthLimit, IRandomSource random)
         {
             leaves.Add(bounds);
             if (!CanSplit(bounds))
@@ -168,7 +176,7 @@ namespace DungeonForge.Generation.Algorithms
                 leaves.Add(first);
                 leaves.Add(second);
 
-                if (depth + 1 < _settings.MaxDepth)
+                if (depth + 1 < depthLimit)
                 {
                     if (CanSplit(first))
                     {
@@ -182,6 +190,33 @@ namespace DungeonForge.Generation.Algorithms
                 }
             }
         }
+
+        /// <summary>
+        /// Smallest depth whose binary partition can hold the requested number of leaves.
+        /// </summary>
+        /// <remarks>
+        /// Without this the room count was capped at <c>2^MaxDepth</c> — 64 rooms for the default depth of six — while the
+        /// documentation promised the requested count was honoured exactly (AUD-008).
+        /// </remarks>
+        private int DepthFor(int leaves)
+        {
+            var depth = _settings.MaxDepth;
+            var capacity = 1;
+            for (var step = 0; step < depth; step++)
+            {
+                capacity <<= 1;
+            }
+
+            while (capacity < leaves && depth < MaxSupportedDepth)
+            {
+                capacity <<= 1;
+                depth++;
+            }
+
+            return depth;
+        }
+
+        private const int MaxSupportedDepth = 30;
 
         private bool CanSplit(GridRect leaf) =>
             leaf.Width >= 2 * _settings.MinimumLeafSize || leaf.Height >= 2 * _settings.MinimumLeafSize;
