@@ -112,11 +112,15 @@ Three properties matter for everything that follows:
 | `RandomRoomPlacer` | `Generation.Algorithms` | Rejection sampling with a per-room attempt budget |
 | `BspRoomPlacer` | `Generation.Algorithms` | Binary space partitioning, one leaf split at a time, integer split ratios |
 | `IRoomConnector` / `RoomLink` | `Generation.Algorithms` | Topology decision: which rooms are linked, as identifier pairs |
-| `SequentialConnector` | `Generation.Algorithms` | Baseline connector: a path in identifier order (superseded by M4) |
+| `MinimumSpanningTreeConnector` | `Generation.Algorithms` | Prim over room-centre distance; deterministic, consumes no randomness |
+| `LoopConnector` | `Generation.Algorithms` | Decorator adding shortest non-adjacent links (loops), dead ends first |
+| `CellularAutomataRoomPlacer` | `Generation.Algorithms` | Smoothing automaton; one room per open region |
+| `RandomWalkRoomPlacer` | `Generation.Algorithms` | Rooms placed along a bounded random walk |
+| `SequentialConnector` | `Generation.Algorithms` | Baseline connector: a path in identifier order; tests and fallback only |
 | `RoomPlacementStage` | `Generation.Stages` | Settings → footprints; reports `layout.room-shortfall` |
 | `DungeonAssemblyStage` | `Generation.Stages` | Footprints → `LogicalDungeon`; assigns ids and `Normal` roles, applies links |
 | `GenerationResultStage` | `Generation.Stages` | Dungeon + diagnostics → `GenerationResult` |
-| `DungeonGenerator` | `Generation` | Ready-made pipeline: `CreateRandom` / `CreateBsp` / `Create` |
+| `DungeonGenerator` | `Generation` | Ready-made pipelines: `CreateRandom` / `CreateBsp` / `CreateCellularAutomata` / `CreateRandomWalk` / `Create` |
 
 The pipeline for a default run is three stages:
 
@@ -126,8 +130,8 @@ settings ──▶ placement.<algorithm> ──▶ topology.assembly ──▶ r
                  footprints              logical dungeon
 ```
 
-Swap the placer or connector and the rest of the pipeline is unchanged. That is the point of the contracts: M4 replaces
-`SequentialConnector` with a spanning-tree connector, and nothing else moves.
+Swap the placer or connector and the rest of the pipeline is unchanged. M4 proved it: the default topology became a
+spanning tree with loops, and no stage, setting, or test needed restructuring.
 
 ## Key invariants
 
@@ -149,6 +153,8 @@ Swap the placer or connector and the rest of the pipeline is unchanged. That is 
 | Placed rooms never overlap and keep the configured spacing | placer contract + multi-seed invariant tests |
 | Room count never exceeds the configured maximum | placer contract + multi-seed invariant tests |
 | Room identifiers are dense and assigned in footprint order | `DungeonAssemblyStage` |
+| Topology is deterministic without consuming randomness | `MinimumSpanningTreeConnector` design + order-independence test |
+| Every room is reachable | spanning tree by construction; connectivity asserted per seed |
 
 ## Deliberate simplifications
 

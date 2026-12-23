@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Advanced algorithms (M4): `MinimumSpanningTreeConnector` (Prim, Manhattan distance, identifier tie-breaks, no random
+  consumption) and `LoopConnector` (decorator that adds shortest non-adjacent links, dead ends first, capped length);
+  `CellularAutomataRoomPlacer` (smoothing automaton, one room per open region) and `RandomWalkRoomPlacer` (rooms along a
+  bounded walk); `DungeonGenerator.CreateCellularAutomata`, `CreateRandomWalk`, and `DefaultConnector`.
+- The default generator topology is now a spanning tree with loops; `SequentialConnector` remains as a documented
+  baseline.
+- 34 algorithm tests including a Kruskal cross-check for the spanning tree, loop-count and dead-end assertions, and the
+  shared placement contract applied to all four placers; multi-seed integration coverage extended to every placer.
+- ADR-0016 (connectivity strategy) and ADR-0017 (cave-style layouts).
+- Dungeon fingerprints re-pinned for the new default topology (pre-release, so no generator version bump).
+
 - Initial generation algorithms (M3): `IRoomPlacer` with `RandomRoomPlacer` (rejection sampling, attempt budget) and
   `BspRoomPlacer` (leaf-at-a-time partitioning with integer split ratios); `IRoomConnector` with `RoomLink` and
   `SequentialConnector`; `PlacementRequest`; `RoomPlacementStage`, `DungeonAssemblyStage`, `GenerationResultStage`;

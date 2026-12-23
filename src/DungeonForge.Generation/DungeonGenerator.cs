@@ -49,7 +49,7 @@ namespace DungeonForge.Generation
         /// </summary>
         /// <param name="settings">Configuration of the run.</param>
         /// <param name="placementSettings">Placer parameters; defaults are used when <see langword="null"/>.</param>
-        /// <param name="connector">Connector for topology; the sequential connector is used when <see langword="null"/>.</param>
+        /// <param name="connector">Connector for topology; a spanning tree with loops is used when <see langword="null"/>.</param>
         /// <param name="version">Generator version; defaults to <see cref="GeneratorVersion.Current"/>.</param>
         /// <returns>A generator with the random placement pipeline.</returns>
         public static DungeonGenerator CreateRandom(
@@ -64,7 +64,7 @@ namespace DungeonForge.Generation
         /// </summary>
         /// <param name="settings">Configuration of the run.</param>
         /// <param name="placementSettings">Placer parameters; defaults are used when <see langword="null"/>.</param>
-        /// <param name="connector">Connector for topology; the sequential connector is used when <see langword="null"/>.</param>
+        /// <param name="connector">Connector for topology; a spanning tree with loops is used when <see langword="null"/>.</param>
         /// <param name="version">Generator version; defaults to <see cref="GeneratorVersion.Current"/>.</param>
         /// <returns>A generator with the BSP pipeline.</returns>
         public static DungeonGenerator CreateBsp(
@@ -79,7 +79,7 @@ namespace DungeonForge.Generation
         /// </summary>
         /// <param name="settings">Configuration of the run.</param>
         /// <param name="placer">Room placer.</param>
-        /// <param name="connector">Connector for topology; the sequential connector is used when <see langword="null"/>.</param>
+        /// <param name="connector">Connector for topology; a spanning tree with loops is used when <see langword="null"/>.</param>
         /// <param name="version">Generator version; defaults to <see cref="GeneratorVersion.Current"/>.</param>
         /// <returns>A generator with the supplied algorithms.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="settings"/> or <paramref name="placer"/> is <see langword="null"/>.</exception>
@@ -102,12 +102,48 @@ namespace DungeonForge.Generation
             var pipeline = GenerationPipeline
                 .Create(settings, version)
                 .Then(new RoomPlacementStage(placer))
-                .Then(new DungeonAssemblyStage(connector ?? new SequentialConnector()))
+                .Then(new DungeonAssemblyStage(connector ?? DefaultConnector()))
                 .Then(new GenerationResultStage())
                 .Build();
 
             return new DungeonGenerator(pipeline);
         }
+
+        /// <summary>
+        /// Creates a generator that places rooms where a cellular automaton finds open space.
+        /// </summary>
+        /// <param name="settings">Configuration of the run.</param>
+        /// <param name="placementSettings">Automaton parameters; defaults are used when <see langword="null"/>.</param>
+        /// <param name="connector">Connector for topology; a spanning tree with loops is used when <see langword="null"/>.</param>
+        /// <param name="version">Generator version; defaults to <see cref="GeneratorVersion.Current"/>.</param>
+        /// <returns>A generator with the cellular automata pipeline.</returns>
+        public static DungeonGenerator CreateCellularAutomata(
+            GenerationSettings settings,
+            CellularAutomataSettings? placementSettings = null,
+            IRoomConnector? connector = null,
+            GeneratorVersion? version = null) =>
+            Create(settings, new CellularAutomataRoomPlacer(placementSettings), connector, version);
+
+        /// <summary>
+        /// Creates a generator that places rooms along a random walk.
+        /// </summary>
+        /// <param name="settings">Configuration of the run.</param>
+        /// <param name="placementSettings">Walker parameters; defaults are used when <see langword="null"/>.</param>
+        /// <param name="connector">Connector for topology; a spanning tree with loops is used when <see langword="null"/>.</param>
+        /// <param name="version">Generator version; defaults to <see cref="GeneratorVersion.Current"/>.</param>
+        /// <returns>A generator with the random walk pipeline.</returns>
+        public static DungeonGenerator CreateRandomWalk(
+            GenerationSettings settings,
+            RandomWalkSettings? placementSettings = null,
+            IRoomConnector? connector = null,
+            GeneratorVersion? version = null) =>
+            Create(settings, new RandomWalkRoomPlacer(placementSettings), connector, version);
+
+        /// <summary>
+        /// Creates the default connector: a minimum spanning tree with redundant links.
+        /// </summary>
+        /// <returns>A connector that guarantees reachability and adds loops.</returns>
+        public static IRoomConnector DefaultConnector() => new LoopConnector(new MinimumSpanningTreeConnector());
 
         /// <summary>
         /// Runs the pipeline.
