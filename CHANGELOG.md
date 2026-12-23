@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Independent technical audit of v1.0.0: `docs/audits/v1.0.0/` (verdict, four area reports, findings register
+  AUD-001…AUD-023, remediation plan).
+
 ## [1.0.0] - 2026-12-23
 
 First release. The engine-independent library (M0–M6) and the Unity adapter (M7) are feature complete; Unity runtime

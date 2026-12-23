@@ -214,6 +214,7 @@ Release: **v1.0.0** — see the [completion report](docs/reports/v1.0.0-release-
 - [Unity integration guide](docs/guides/unity-integration.md)
 - [Unity verification checklist](docs/guides/unity-verification.md)
 - [v1.0.0 completion report](docs/reports/v1.0.0-release-report.md)
+- [v1.0.0 independent technical audit](docs/audits/v1.0.0/README.md) — verdict, findings, remediation plan
 - [Changelog](CHANGELOG.md)
 
 ## License

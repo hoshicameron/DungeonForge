@@ -10,6 +10,8 @@
 | [`guides/unity-integration.md`](guides/unity-integration.md) | Unity adapter setup, coordinates, failure behaviour |
 | [`guides/unity-verification.md`](guides/unity-verification.md) | Manual Unity Editor verification checklist |
 | [`reports/v1.0.0-release-report.md`](reports/v1.0.0-release-report.md) | v1.0.0 completion report: evidence, limits, next steps |
+| [`audits/v1.0.0/README.md`](audits/v1.0.0/README.md) | Independent technical audit of v1.0.0: verdict, method, remediation plan |
+| [`audits/v1.0.0/findings-register.md`](audits/v1.0.0/findings-register.md) | Audit findings AUD-001…AUD-023 with evidence and recommendations |
 
 ## Documentation rules
 
