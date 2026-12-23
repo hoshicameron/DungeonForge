@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using DungeonForge.Core.Geometry;
+using DungeonForge.Core.Rooms;
 using DungeonForge.Generation;
 using NUnit.Framework;
 
@@ -110,7 +111,7 @@ public sealed class GenerationInvariantTests
         // changes require a GeneratorVersion bump (ADR-0007).
         var result = DungeonGenerator.CreateBsp(Settings(20240601UL)).Generate();
 
-        AssertFingerprint(result, "86788eee83d406ebb5554c3d469c20635693d83680797c0c3b985b2f89b0b130");
+        AssertFingerprint(result, "f7c19663bd53c1f1d04f6a736f0a14ac07331263151384634d7e21e273738e96");
     }
 
     [Test]
@@ -118,7 +119,7 @@ public sealed class GenerationInvariantTests
     {
         var result = DungeonGenerator.CreateRandom(Settings(20240601UL)).Generate();
 
-        AssertFingerprint(result, "86ef3fc99c551e2192e3f4750953dfbefbc94dd542eb26f8f7ff054442bf2ffa");
+        AssertFingerprint(result, "3e992444edd095b6a060e783554db6bdb823839d36828c56109e3d3b5b29bc4e");
     }
 
     private static void AssertValidDungeon(GenerationResult result, ulong seed)
@@ -165,6 +166,27 @@ public sealed class GenerationInvariantTests
         }
 
         Assert.That(ids, Has.Count.EqualTo(rooms.Count));
+
+        var starts = 0;
+        var exits = 0;
+        foreach (var room in dungeon.Rooms)
+        {
+            if (room.Role == RoomRole.Start)
+            {
+                starts++;
+            }
+            else if (room.Role == RoomRole.Exit)
+            {
+                exits++;
+            }
+        }
+
+        Assert.That(starts, Is.EqualTo(1), $"Seed {seed}: expected exactly one start room.");
+        Assert.That(exits, Is.EqualTo(1), $"Seed {seed}: expected exactly one exit room.");
+        Assert.That(
+            result.Diagnostics.Count,
+            Is.EqualTo(0),
+            $"Seed {seed}: a successful run must not report errors: {DescribeDiagnostics(result)}");
     }
 
     private static void AssertFingerprint(GenerationResult result, string expected)

@@ -119,15 +119,27 @@ Three properties matter for everything that follows:
 | `SequentialConnector` | `Generation.Algorithms` | Baseline connector: a path in identifier order; tests and fallback only |
 | `RoomPlacementStage` | `Generation.Stages` | Settings → footprints; reports `layout.room-shortfall` |
 | `DungeonAssemblyStage` | `Generation.Stages` | Footprints → `LogicalDungeon`; assigns ids and `Normal` roles, applies links |
+| `RoleAssignmentStage` | `Generation.Stages` | Assigns start, exit, boss, treasure, shop, challenge from the graph |
+| `ValidationStage` | `Generation.Stages` | Runs the validator set; never changes the dungeon |
 | `GenerationResultStage` | `Generation.Stages` | Dungeon + diagnostics → `GenerationResult` |
+| `IDungeonValidator` | `Generation.Validation` | Reports violations (bounds, spacing, connectivity, count, roles) |
+| `IGenerationConstraint` | `Generation.Constraints` | Rejects an attempt so the generator retries with a derived seed |
 | `DungeonGenerator` | `Generation` | Ready-made pipelines: `CreateRandom` / `CreateBsp` / `CreateCellularAutomata` / `CreateRandomWalk` / `Create` |
 
 The pipeline for a default run is three stages:
 
 ```text
-settings ──▶ placement.<algorithm> ──▶ topology.assembly ──▶ result
-                    │                        │
-                 footprints              logical dungeon
+settings ──▶ placement.<algorithm> ──▶ topology.assembly ──▶ roles.assignment ──▶ validation ──▶ result
+                    │                        │                     │                 │
+                 footprints              logical dungeon       roles            diagnostics
+```
+
+When constraints are configured, `DungeonGenerator` wraps that pipeline in an attempt loop:
+
+```text
+attempt 0 ──▶ pipeline ──▶ constraints pass? ──▶ result
+                          │ no
+attempt 1 (derived seed) ─┘ ... up to MaxAttempts
 ```
 
 Swap the placer or connector and the rest of the pipeline is unchanged. M4 proved it: the default topology became a
@@ -155,6 +167,9 @@ spanning tree with loops, and no stage, setting, or test needed restructuring.
 | Room identifiers are dense and assigned in footprint order | `DungeonAssemblyStage` |
 | Topology is deterministic without consuming randomness | `MinimumSpanningTreeConnector` design + order-independence test |
 | Every room is reachable | spanning tree by construction; connectivity asserted per seed |
+| A successful result is validated | `ValidationStage` is part of every generated pipeline |
+| A successful result has exactly one start and one exit | `RoleAssignmentStage` + `validation.required-roles` |
+| Constraints either hold or the result fails | retry loop in `DungeonGenerator`, `constraints.exhausted` |
 
 ## Deliberate simplifications
 

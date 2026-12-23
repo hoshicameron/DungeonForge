@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Constraints and validation (M5): `IDungeonValidator` with bounds, spacing, connectivity, room-count, required-role, and
+  role-uniqueness validators plus a composite and a documented default set; `ValidationStage` in every generated
+  pipeline; `IGenerationConstraint` with `RequiredRolesConstraint` and `LoopConstraint`; deterministic constraint retries
+  in `DungeonGenerator` with `constraints.retried` and `constraints.exhausted` diagnostics.
+- Role assignment (`RoleAssignmentStage`): start at the lowest identifier, exit farthest from it in graph hops, boss
+  farthest from the exit, treasure on dead ends, shop and challenge from the stage stream; `RoleAssignmentSettings`.
+- `GenerationSettings.WithSeed` so a retry is a new configuration rather than a mutated one.
+- 34 new tests across validators, constraints, role assignment, and the retry loop; integration invariants now assert
+  exactly one start and one exit per successful dungeon and that successful runs report no diagnostics.
+- ADR-0018 (constraints vs validation) and ADR-0019 (role assignment); fingerprints re-pinned for role assignment.
+
 - Advanced algorithms (M4): `MinimumSpanningTreeConnector` (Prim, Manhattan distance, identifier tie-breaks, no random
   consumption) and `LoopConnector` (decorator that adds shortest non-adjacent links, dead ends first, capped length);
   `CellularAutomataRoomPlacer` (smoothing automaton, one room per open region) and `RandomWalkRoomPlacer` (rooms along a

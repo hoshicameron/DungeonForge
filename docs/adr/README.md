@@ -23,6 +23,8 @@ Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tes
 | [ADR-0015](ADR-0015-assembly-and-connectors.md) | Dungeon assembly and the connector contract | Accepted |
 | [ADR-0016](ADR-0016-connectivity-strategy.md) | Connectivity strategy: spanning tree plus loops | Accepted |
 | [ADR-0017](ADR-0017-cave-style-layouts.md) | Cave-style layouts: cellular automata and random walk | Accepted |
+| [ADR-0018](ADR-0018-constraints-and-validation.md) | Constraints and validation are different mechanisms | Accepted |
+| [ADR-0019](ADR-0019-role-assignment.md) | Role assignment is a stage, not a placer concern | Accepted |
 
 ## Conventions
 
