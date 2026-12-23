@@ -29,6 +29,7 @@ Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tes
 | [ADR-0021](ADR-0021-serialization.md) | Versioned JSON with System.Text.Json | Accepted |
 | [ADR-0022](ADR-0022-unity-render-plan-boundary.md) | Unity consumes a render plan, not the generator | Accepted |
 | [ADR-0023](ADR-0023-stub-compiled-unity-verification.md) | Compiling the Unity adapter against a stub API surface | Accepted |
+| [ADR-0024](ADR-0024-distribution-and-packaging.md) | Distribution: a UPM package built from `src/`, installable from git, shipped as a reproducible archive | Accepted |
 
 ## Conventions
 

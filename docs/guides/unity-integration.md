@@ -23,8 +23,8 @@ depends on the adapter.
 
 ## Setup
 
-1. Copy or link `src/DungeonForge.Core`, `DungeonForge.Generation`, `DungeonForge.Serialization`,
-   `DungeonForge.Unity.Runtime`, and (optionally) `DungeonForge.Unity.Editor` into `Packages/` or `Assets/`.
+1. Install the package - see [installation.md](installation.md). Do not copy individual folders: the assembly
+   definitions reference each other by name, and a partial copy fails to compile.
 2. Create a settings asset: **Assets ▸ Create ▸ DungeonForge ▸ Generation Settings**.
 3. Add a `Grid` and a `Tilemap` (2D Tilemap Extras is not required) to the scene.
 4. Add `DungeonForge ▸ Dungeon Generator`, `DungeonForge ▸ Dungeon Tilemap Painter`, and optionally
@@ -104,8 +104,9 @@ Common causes, all reported by the validator:
 |---|---|
 | `layout.room-shortfall` | The bounds are too small for the requested room count and sizes |
 | `validation.room-count` | The placer produced fewer rooms than the configuration allows |
-| `validation.spacing` | Rooms are closer than `minimumRoomSpacing` |
-| `validation.connectivity` | Part of the dungeon is unreachable |
+| `validation.room-overlap` | Rooms are closer than `minimumRoomSpacing` |
+| `validation.disconnected` | Part of the dungeon is unreachable |
+| `validation.missing-role` | A required role was not assigned to any room |
 
 Cave-style placers (`CellularAutomata`, `RandomWalk`) need more space than `Bsp` for the same room count. If you see
 `layout.room-shortfall`, raise the bounds or lower the minimum room count.

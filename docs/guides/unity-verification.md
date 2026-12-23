@@ -26,6 +26,8 @@ The middle tier is new in M7. It is real evidence about adapter logic and no evi
 | `.asmdef` files are valid JSON with `name` and `rootNamespace` | `DungeonForge.Integration.Tests.UnityPackageStructureTests` |
 | Editor assembly is Editor-only and references the runtime assembly | `DungeonForge.Integration.Tests.UnityPackageStructureTests` |
 | Runtime assembly is not restricted to the Editor platform | `DungeonForge.Integration.Tests.UnityPackageStructureTests` |
+| Package layout, manifest version, and asmdef graph of the shipped artifact | `DungeonForge.Integration.Tests.UnityPackageBuildTests` |
+| Each engine-independent library compiles with no repository build infrastructure in scope | `tools/DungeonForge.Package` (CI job `unity-package`) |
 
 ## What CI covers (compiled against stubs)
 
@@ -51,8 +53,12 @@ Execute for **both** Unity 2022.3 LTS and Unity 6.
 ### 1. Import
 
 - [ ] Create a new empty 2D (URP or Built-in) project.
-- [ ] Add the DungeonForge package (local path or tarball).
+- [ ] Add the DungeonForge package: git URL `...DungeonForge.git?path=src#<tag>`, *Add package from disk* on the
+      extracted archive, or the archive extracted into `Assets/` (see [installation.md](installation.md)).
 - [ ] No compile errors in the Console; no asmdef resolution warnings.
+- [ ] Without `DUNGEONFORGE_SERIALIZATION`, `DungeonForge.Serialization` and `DungeonForge.Unity.Editor.Json` are skipped
+      rather than failing.
+- [ ] With the define and `System.Text.Json` present, both compile.
 
 ### 2. Assembly separation
 
@@ -77,6 +83,7 @@ Execute for **both** Unity 2022.3 LTS and Unity 6.
 - [ ] **Tools ▸ DungeonForge ▸ Dungeon Preview** opens without exceptions and shows a map.
 - [ ] The preview's seed produces the same dungeon as a runtime generation with that seed.
 - [ ] **Save JSON to Assets/dungeon.json** writes a file that reloads through `DungeonJsonSerializer`.
+- [ ] An invalid configuration shows its diagnostics in the window instead of throwing.
 - [ ] Configuration round-trips through a serialized settings asset without data loss, including a negative seed.
 - [ ] Changing a value in the inspector takes effect on the next generation (no stale cached settings).
 
@@ -87,8 +94,10 @@ Execute for **both** Unity 2022.3 LTS and Unity 6.
 - [ ] Dungeon cell `(x, y)` appears at Tilemap cell `(x, y, 0)`; nothing is offset or mirrored.
 - [ ] `DungeonRoomSpawner` places prefabs at room centres, one per bound role, parented to the spawner or its configured
       parent.
-- [ ] A failing configuration (for example a 16×16 grid with 20 rooms) logs `layout.room-shortfall` and leaves
-      `Plan`, `Grid`, and `Dungeon` null.
+- [ ] A failing configuration (for example a 16×16 grid with 20 rooms) logs `layout.room-shortfall`, leaves `Plan`,
+      `Grid`, and `Dungeon` null, and does not throw.
+- [ ] A one-room dungeon (`roomCount` 1-1) succeeds and carries the start role.
+- [ ] Generating twice with different seeds replaces the painted tiles instead of layering on top of them.
 
 ### 6. Player build
 

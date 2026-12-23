@@ -1,0 +1,22 @@
+{
+  "name": "com.dungeonforge.runtime",
+  "displayName": "DungeonForge",
+  "version": "1.1.0",
+  "unity": "2022.3",
+  "description": "Deterministic, engine-independent procedural dungeon generation with a Unity runtime and editor layer. Generate, rasterize, and place dungeons at run time from a seed; the same seed and settings always produce the same dungeon.",
+  "keywords": [
+    "dungeon",
+    "procedural",
+    "roguelike",
+    "level generation",
+    "tilemap"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "DungeonForge contributors"
+  },
+  "documentationUrl": "https://github.com/hoshicameron/DungeonForge/blob/main/docs/guides/installation.md",
+  "changelogUrl": "https://github.com/hoshicameron/DungeonForge/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/hoshicameron/DungeonForge/blob/main/LICENSE",
+  "dependencies": {}
+}
