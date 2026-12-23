@@ -3,11 +3,10 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M4 (advanced algorithms) complete.**
-> Four placement algorithms (random, BSP, cellular automata, random walk), spanning-tree connectivity with loops, the
-> deterministic PCG32 RNG with per-stage seed derivation, the typed pipeline, and the result/diagnostic contract all
-> exist and are tested. Constraints and validation arrive at M5; there is no tile grid or serialization yet.
-> See [Roadmap](#roadmap).
+> **Status: M5 (constraints and validation) complete.**
+> Generation is complete and validated: four placement algorithms, spanning-tree connectivity with loops, role
+> assignment, a fixed validator set, and constraint-driven retries, all deterministic from an explicit seed. Rasterization
+> and serialization arrive at M6; there is no Unity adapter yet. See [Roadmap](#roadmap).
 
 ## What it is
 
@@ -60,6 +59,19 @@ foreach (var room in result.Dungeon!.Rooms)
 The same seed and settings always produce the same dungeon, on every platform. Four factories choose the layout
 strategy — `CreateRandom`, `CreateBsp`, `CreateCellularAutomata`, `CreateRandomWalk` — and all return the same result
 type with a minimum spanning tree plus loops as the default topology.
+
+Every run is validated before it can succeed: rooms are checked against the bounds, spacing, connectivity, room count,
+and role rules, and the rooms carry roles (start, exit, boss, treasure, shop) assigned from the graph. Design rules that
+should change the layout rather than reject it are expressed as constraints:
+
+```csharp
+var generator = new DungeonGenerator(
+    settings,
+    new BspRoomPlacer(),
+    constraints: new IGenerationConstraint[] { new LoopConstraint(minimumLoops: 1) });
+
+var result = generator.Generate(); // retries with derived seeds until a dungeon has a loop
+```
 
 ## Non-negotiables
 
@@ -128,7 +140,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M2 | Generation infrastructure (RNG, pipeline contracts, configuration, results) | ✅ Complete |
 | M3 | Random placement, BSP, basic connectivity | ✅ Complete |
 | M4 | MST, loops, branching, dead ends, cellular automata, random walk | ✅ Complete |
-| M5 | Constraints and validation, failure reporting | ⏳ Not started |
+| M5 | Constraints and validation, failure reporting | ✅ Complete |
 | M6 | Rasterization and versioned serialization | ⏳ Not started |
 | M7 | Unity integration and tooling, manual Unity verification | ⏳ Not started |
 

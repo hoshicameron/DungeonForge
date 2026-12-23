@@ -26,7 +26,7 @@ public sealed class DungeonGeneratorTests
 
         TestAssert.Multiple(() =>
         {
-            Assert.That(generator.Pipeline.StageIds, Is.EqualTo(new[] { "placement.random", "topology.assembly", "result" }));
+            Assert.That(generator.Pipeline.StageIds, Is.EqualTo(new[] { "placement.random", "topology.assembly", "roles.assignment", "validation", "result" }));
             Assert.That(generator.Settings.Seed, Is.EqualTo(1UL));
         });
     }
@@ -36,7 +36,7 @@ public sealed class DungeonGeneratorTests
     {
         var generator = DungeonGenerator.CreateBsp(Settings(1UL));
 
-        Assert.That(generator.Pipeline.StageIds, Is.EqualTo(new[] { "placement.bsp", "topology.assembly", "result" }));
+        Assert.That(generator.Pipeline.StageIds, Is.EqualTo(new[] { "placement.bsp", "topology.assembly", "roles.assignment", "validation", "result" }));
     }
 
     [Test]
@@ -46,7 +46,7 @@ public sealed class DungeonGeneratorTests
 
         Assert.That(
             generator.Pipeline.StageIds,
-            Is.EqualTo(new[] { "placement.cellular-automata", "topology.assembly", "result" }));
+            Is.EqualTo(new[] { "placement.cellular-automata", "topology.assembly", "roles.assignment", "validation", "result" }));
     }
 
     [Test]
@@ -56,7 +56,7 @@ public sealed class DungeonGeneratorTests
 
         Assert.That(
             generator.Pipeline.StageIds,
-            Is.EqualTo(new[] { "placement.random-walk", "topology.assembly", "result" }));
+            Is.EqualTo(new[] { "placement.random-walk", "topology.assembly", "roles.assignment", "validation", "result" }));
     }
 
     [Test]
@@ -139,7 +139,8 @@ public sealed class DungeonGeneratorTests
         {
             TestAssert.Throws<ArgumentNullException>(() => DungeonGenerator.Create(null!, new RandomRoomPlacer()));
             TestAssert.Throws<ArgumentNullException>(() => DungeonGenerator.Create(settings, null!));
-            TestAssert.Throws<ArgumentNullException>(() => new DungeonGenerator(null!));
+            TestAssert.Throws<ArgumentNullException>(() => new DungeonGenerator(null!, new RandomRoomPlacer()));
+            TestAssert.Throws<ArgumentOutOfRangeException>(() => new DungeonGenerator(settings, new RandomRoomPlacer(), maxAttempts: 0));
         });
     }
 

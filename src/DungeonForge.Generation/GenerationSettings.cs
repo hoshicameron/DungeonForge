@@ -77,6 +77,17 @@ namespace DungeonForge.Generation
         }
 
         /// <summary>
+        /// Returns the same configuration with a different seed.
+        /// </summary>
+        /// <param name="seed">Seed for the new configuration.</param>
+        /// <returns>A new configuration identical to this one except for the seed.</returns>
+        /// <remarks>
+        /// Used by the retry loop: a rejected attempt is rerun with a derived seed rather than by mutating configuration.
+        /// </remarks>
+        public GenerationSettings WithSeed(ulong seed) =>
+            new(seed, Bounds, RoomCount, RoomWidth, RoomHeight, MinimumRoomSpacing);
+
+        /// <summary>
         /// Gets the seed for deterministic generation.
         /// </summary>
         public ulong Seed { get; }
