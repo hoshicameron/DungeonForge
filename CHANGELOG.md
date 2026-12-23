@@ -10,8 +10,9 @@ Nothing yet.
 
 ## [1.1.0] - 2026-12-23
 
-Remediation of the independent v1.0.0 audit, plus distribution. 21 of 23 findings closed; AUD-011 stays open until the
-package is verified in a Unity Editor, and AUD-012 is deferred to 2.0. See
+Remediation of the independent v1.0.0 audit, plus distribution. 20 of 23 findings fixed, AUD-019 partially fixed (the
+repository description and topics still need a credential with repository admin), AUD-011 stays open until the package
+is verified in a Unity Editor, and AUD-012 is deferred to 2.0. See
 [the remediation status](docs/audits/v1.0.0/remediation-status.md) and the
 [v1.1.0 release report](docs/reports/v1.1.0-release-report.md).
 

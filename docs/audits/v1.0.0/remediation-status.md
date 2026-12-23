@@ -23,7 +23,7 @@ authoritative description of each finding; this file records only what happened 
 | AUD-016 | Low | **Fixed** | `GenerationPipelineBuilder.Build` rejects duplicate stage identifiers (PR #12) |
 | AUD-017 | Low | **Fixed** | a constraint rejecting without a diagnostic throws (PR #12) |
 | AUD-018 | Low | **Fixed** | fingerprints for all four placers (PR #12) |
-| AUD-019 | Low | **Fixed** | repository description and topics set; `v1.1.0` tag and release published |
+| AUD-019 | Low | **Partially fixed** | `v1.1.0` tag and GitHub release published with the archive and manifest, and the published asset re-downloads to the recorded SHA-256. Repository description and topics are **not** set: the available credential is an installation token without permission to edit repository metadata (`PATCH /repos/...` returns `Resource not accessible by integration`). Needs a token with `administration: write`, or a human edit in the repository settings |
 | AUD-020 | Low | **Fixed** | unused `DungeonForge.Serialization` reference removed from the runtime asmdef (PR #11) |
 | AUD-021 | Low | **Fixed** | preview window reads a `DungeonGenerationSettings` asset, falling back to defaults (PR #11) |
 | AUD-022 | Low | **Fixed** | `build/IsExternalInit.cs` no longer exists, so nothing tracked lives under an ignored `build/` |
@@ -33,7 +33,8 @@ authoritative description of each finding; this file records only what happened 
 
 | Status | Count |
 |---|---|
-| Fixed | 21 |
+| Fixed | 20 |
+| Partially fixed — needs a credential with repository admin | 1 (AUD-019) |
 | Open — blocked on an environment with Unity | 1 (AUD-011) |
 | Deferred by design to the next major | 1 (AUD-012) |
 
