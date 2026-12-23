@@ -40,6 +40,48 @@ public sealed class DungeonGeneratorTests
     }
 
     [Test]
+    public void CreateCellularAutomata_BuildsTheExpectedPipeline()
+    {
+        var generator = DungeonGenerator.CreateCellularAutomata(Settings(9UL));
+
+        Assert.That(
+            generator.Pipeline.StageIds,
+            Is.EqualTo(new[] { "placement.cellular-automata", "topology.assembly", "result" }));
+    }
+
+    [Test]
+    public void CreateRandomWalk_BuildsTheExpectedPipeline()
+    {
+        var generator = DungeonGenerator.CreateRandomWalk(Settings(10UL));
+
+        Assert.That(
+            generator.Pipeline.StageIds,
+            Is.EqualTo(new[] { "placement.random-walk", "topology.assembly", "result" }));
+    }
+
+    [Test]
+    public void Generate_WithTheDefaultConnector_CreatesLoops()
+    {
+        var dense = new GenerationSettings(
+            11UL,
+            new GridRect(0, 0, 40, 40),
+            new IntRange(9, 12),
+            new IntRange(4, 6),
+            new IntRange(4, 6));
+
+        var result = DungeonGenerator.CreateBsp(dense).Generate();
+
+        TestAssert.Multiple(() =>
+        {
+            Assert.That(result.Succeeded, Is.True, DescribeDiagnostics(result));
+            Assert.That(
+                result.Dungeon!.Connections.Count,
+                Is.GreaterThan(result.Dungeon.Rooms.Count - 1),
+                "A dense dungeon must contain at least one loop.");
+        });
+    }
+
+    [Test]
     public void Generate_WithRandomPlacement_ProducesAConnectedDungeon()
     {
         var result = DungeonGenerator.CreateRandom(Settings(2UL)).Generate();
@@ -120,7 +162,10 @@ public sealed class DungeonGeneratorTests
                 result.Dungeon.Rooms.Count,
                 Is.InRange(result.Settings.RoomCount.Min, result.Settings.RoomCount.Max));
             Assert.That(result.Dungeon.Graph.GetConnectedComponents(), Has.Count.EqualTo(1));
-            Assert.That(result.Dungeon.Connections, Has.Count.EqualTo(result.Dungeon.Rooms.Count - 1));
+            Assert.That(
+                result.Dungeon.Connections.Count,
+                Is.GreaterThanOrEqualTo(result.Dungeon.Rooms.Count - 1),
+                "The default connector must at least span the rooms.");
             Assert.That(result.Version, Is.EqualTo(GeneratorVersion.Current));
         });
     }

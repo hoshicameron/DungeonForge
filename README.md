@@ -3,11 +3,11 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M3 (initial generation algorithms) complete.**
-> A dungeon can be generated end to end: the logical model, deterministic PCG32 RNG with per-stage seed derivation, the
-> typed pipeline, random and BSP room placement, basic connectivity, and the result/diagnostic contract all exist and
-> are tested. Spanning-tree connectivity, loops, and cellular automata arrive at M4; there is no tile grid or
-> serialization yet. See [Roadmap](#roadmap).
+> **Status: M4 (advanced algorithms) complete.**
+> Four placement algorithms (random, BSP, cellular automata, random walk), spanning-tree connectivity with loops, the
+> deterministic PCG32 RNG with per-stage seed derivation, the typed pipeline, and the result/diagnostic contract all
+> exist and are tested. Constraints and validation arrive at M5; there is no tile grid or serialization yet.
+> See [Roadmap](#roadmap).
 
 ## What it is
 
@@ -57,8 +57,9 @@ foreach (var room in result.Dungeon!.Rooms)
 }
 ```
 
-The same seed and settings always produce the same dungeon, on every platform. `CreateRandom` gives an organic layout,
-`CreateBsp` gives a structured one; both return the same result type.
+The same seed and settings always produce the same dungeon, on every platform. Four factories choose the layout
+strategy — `CreateRandom`, `CreateBsp`, `CreateCellularAutomata`, `CreateRandomWalk` — and all return the same result
+type with a minimum spanning tree plus loops as the default topology.
 
 ## Non-negotiables
 
@@ -126,7 +127,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M1 | Core domain model (logical dungeon, rooms, connections, graph) | ✅ Complete |
 | M2 | Generation infrastructure (RNG, pipeline contracts, configuration, results) | ✅ Complete |
 | M3 | Random placement, BSP, basic connectivity | ✅ Complete |
-| M4 | MST, loops, branching, dead ends, cellular automata, random walk | ⏳ Not started |
+| M4 | MST, loops, branching, dead ends, cellular automata, random walk | ✅ Complete |
 | M5 | Constraints and validation, failure reporting | ⏳ Not started |
 | M6 | Rasterization and versioned serialization | ⏳ Not started |
 | M7 | Unity integration and tooling, manual Unity verification | ⏳ Not started |
