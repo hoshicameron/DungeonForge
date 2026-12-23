@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DungeonForge.Generation.Tests</RootNamespace>
+    <AssemblyName>DungeonForge.Generation.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DungeonForge.Core\DungeonForge.Core.csproj" />
+    <ProjectReference Include="..\..\src\DungeonForge.Generation\DungeonForge.Generation.csproj" />
+  </ItemGroup>
+
+</Project>

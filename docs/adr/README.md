@@ -1,0 +1,26 @@
+# Architecture Decision Records
+
+Consequential architectural decisions for DungeonForge. Each record follows the template required by
+`DUNGEONFORGE_SPEC.md` §17 (Context, Problem, Alternatives considered, Decision, Consequences, Known limitations,
+Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tests/AdrDocumentationTests.cs`.
+
+| ADR | Title | Status |
+|---|---|---|
+| [ADR-0001](ADR-0001-hybrid-spatial-model.md) | Hybrid spatial model | Accepted |
+| [ADR-0002](ADR-0002-runtime-generation.md) | Runtime generation | Accepted |
+| [ADR-0003](ADR-0003-pure-csharp-core.md) | Pure C# engine-independent core | Accepted |
+| [ADR-0004](ADR-0004-target-framework-strategy.md) | Target framework strategy | Accepted |
+| [ADR-0005](ADR-0005-unity-verification-strategy.md) | Unity compatibility verification strategy | Accepted |
+| [ADR-0006](ADR-0006-serialization-strategy.md) | Serialization strategy | Accepted |
+| [ADR-0007](ADR-0007-deterministic-rng.md) | Deterministic random number generation | Accepted |
+| [ADR-0008](ADR-0008-pipeline-architecture.md) | Pipeline architecture | Accepted |
+| [ADR-0009](ADR-0009-repository-structure.md) | Repository structure | Accepted |
+| [ADR-0010](ADR-0010-build-and-toolchain-strategy.md) | Build and toolchain strategy | Accepted |
+| [ADR-0011](ADR-0011-testing-and-quality-gates.md) | Testing and quality gates | Accepted |
+
+## Conventions
+
+- Filename: `ADR-NNNN-kebab-case-title.md`, numbered sequentially.
+- Status values: `Proposed`, `Accepted`, `Superseded by ADR-NNNN`, `Deprecated`.
+- A decision that changes behaviour of generation output must state whether the generator version changes.
+- ADRs are not edited to hide history: superseding records are added instead.

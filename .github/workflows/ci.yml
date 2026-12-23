@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  build-and-test:
+    name: Build and test (.NET 10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (warnings are errors)
+        run: dotnet build --configuration Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build --logger "console;verbosity=normal"
+
+  netstandard-compatibility:
+    name: netstandard2.1 compatibility (SDK 8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # global.json pins the primary SDK (10). This job overrides it with an SDK 8 pin so the
+      # libraries are proven buildable on the older toolchain (netstandard2.1 targets only).
+      - name: Pin SDK 8 for this job
+        run: |
+          printf '{\n  "sdk": {\n    "version": "8.0.100",\n    "rollForward": "latestFeature"\n  }\n}\n' > global.json
+          dotnet --version
+
+      - name: Build libraries with SDK 8
+        run: |
+          dotnet build src/DungeonForge.Core/DungeonForge.Core.csproj --configuration Release -warnaserror
+          dotnet build src/DungeonForge.Generation/DungeonForge.Generation.csproj --configuration Release -warnaserror
+          dotnet build src/DungeonForge.Serialization/DungeonForge.Serialization.csproj --configuration Release -warnaserror
+
+  benchmark-smoke:
+    name: Benchmark project smoke build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build benchmark project
+        run: dotnet build tests/DungeonForge.Performance.Tests/DungeonForge.Performance.Tests.csproj --configuration Release -warnaserror

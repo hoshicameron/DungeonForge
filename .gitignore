@@ -1,10 +1,27 @@
-# This .gitignore file should be placed at the root of your Unity project directory
-#
-# Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
-#
-# Recommended: add any editor/OS/tool-specific ignore rules from the Global/ templates as needed.
-# See: https://github.com/github/gitignore/tree/main/Global
-#
+# Build output
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+*.userprefs
+.vs/
+.vscode/
+.idea/
+
+# Test / coverage output
+TestResults/
+[Bb]enchmarkDotNet.Artifacts/
+coverage*.xml
+coverage*.json
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Unity
+# Based on https://github.com/github/gitignore/blob/main/Unity.gitignore
 .utmp/
 /[Ll]ibrary/
 /[Tt]emp/
@@ -136,3 +153,27 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# The Unity template ignores *.csproj / *.sln because Unity regenerates them for game
+# projects. DungeonForge's libraries are real .NET projects, so they must stay tracked.
+!*.csproj
+!*.sln
+!*.slnx
+
+# Unity artifacts not covered by the template above
+*.csproj.meta
+*.sln.meta
+*.unityproj
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+.vsconfig
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local tooling
+.agent_tmp/
