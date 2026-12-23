@@ -19,6 +19,8 @@ Status). Template conformance is enforced by `tests/DungeonForge.Integration.Tes
 | [ADR-0011](ADR-0011-testing-and-quality-gates.md) | Testing and quality gates | Accepted |
 | [ADR-0012](ADR-0012-domain-model-shape.md) | Domain model shape | Accepted |
 | [ADR-0013](ADR-0013-diagnostics-and-result-contract.md) | Diagnostics and generation result contract | Accepted |
+| [ADR-0014](ADR-0014-room-placement-strategies.md) | Room placement strategies | Accepted |
+| [ADR-0015](ADR-0015-assembly-and-connectors.md) | Dungeon assembly and the connector contract | Accepted |
 
 ## Conventions
 

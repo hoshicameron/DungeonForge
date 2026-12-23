@@ -103,6 +103,32 @@ Three properties matter for everything that follows:
 - **Stages are stateless.** Everything mutable lives in the context for the run; nothing is cached between runs.
 - **Failure is data.** Expected failure is reported through diagnostics; exceptions signal API misuse only (ADR-0013).
 
+## Generation algorithms (implemented, M3)
+
+| Type | Namespace | Role |
+|---|---|---|
+| `PlacementRequest` | `Generation.Algorithms` | What a placer needs: bounds, room count and size ranges, spacing |
+| `IRoomPlacer` | `Generation.Algorithms` | Footprint producer; geometry only, no identities, no roles |
+| `RandomRoomPlacer` | `Generation.Algorithms` | Rejection sampling with a per-room attempt budget |
+| `BspRoomPlacer` | `Generation.Algorithms` | Binary space partitioning, one leaf split at a time, integer split ratios |
+| `IRoomConnector` / `RoomLink` | `Generation.Algorithms` | Topology decision: which rooms are linked, as identifier pairs |
+| `SequentialConnector` | `Generation.Algorithms` | Baseline connector: a path in identifier order (superseded by M4) |
+| `RoomPlacementStage` | `Generation.Stages` | Settings → footprints; reports `layout.room-shortfall` |
+| `DungeonAssemblyStage` | `Generation.Stages` | Footprints → `LogicalDungeon`; assigns ids and `Normal` roles, applies links |
+| `GenerationResultStage` | `Generation.Stages` | Dungeon + diagnostics → `GenerationResult` |
+| `DungeonGenerator` | `Generation` | Ready-made pipeline: `CreateRandom` / `CreateBsp` / `Create` |
+
+The pipeline for a default run is three stages:
+
+```text
+settings ──▶ placement.<algorithm> ──▶ topology.assembly ──▶ result
+                    │                        │
+                 footprints              logical dungeon
+```
+
+Swap the placer or connector and the rest of the pipeline is unchanged. That is the point of the contracts: M4 replaces
+`SequentialConnector` with a spanning-tree connector, and nothing else moves.
+
 ## Key invariants
 
 | Invariant | Enforced by |
@@ -120,6 +146,9 @@ Three properties matter for everything that follows:
 | Model stays immutable once built | sealed records + read-only collections (`DungeonGraphTests`) |
 | A result without a dungeon explains itself | `GenerationResult` constructor requires an error diagnostic |
 | Success cannot be claimed with errors present | `GenerationResult.Succeeded` is derived, not supplied |
+| Placed rooms never overlap and keep the configured spacing | placer contract + multi-seed invariant tests |
+| Room count never exceeds the configured maximum | placer contract + multi-seed invariant tests |
+| Room identifiers are dense and assigned in footprint order | `DungeonAssemblyStage` |
 
 ## Deliberate simplifications
 

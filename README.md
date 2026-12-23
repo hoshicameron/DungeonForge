@@ -3,10 +3,11 @@
 A modular, deterministic procedural dungeon generation framework for C# — with an engine-independent core and a
 separate Unity integration layer.
 
-> **Status: M2 (generation infrastructure) complete. No generation algorithms are implemented yet.**
-> The logical dungeon model, deterministic PCG32 RNG with per-stage seed derivation, the typed pipeline, generation
-> configuration, and the result/diagnostic contract exist and are tested. Random placement arrives at M3.
-> See [Roadmap](#roadmap).
+> **Status: M3 (initial generation algorithms) complete.**
+> A dungeon can be generated end to end: the logical model, deterministic PCG32 RNG with per-stage seed derivation, the
+> typed pipeline, random and BSP room placement, basic connectivity, and the result/diagnostic contract all exist and
+> are tested. Spanning-tree connectivity, loops, and cellular automata arrive at M4; there is no tile grid or
+> serialization yet. See [Roadmap](#roadmap).
 
 ## What it is
 
@@ -24,6 +25,40 @@ engines to consume.
 | Benchmarking | BenchmarkDotNet |
 | Serialization | Versioned JSON (behind an abstraction) |
 | License | MIT |
+
+## Quick start
+
+```csharp
+using DungeonForge.Core.Geometry;
+using DungeonForge.Generation;
+
+var settings = new GenerationSettings(
+    seed: 20240601UL,
+    bounds: new GridRect(0, 0, 80, 60),
+    roomCount: new IntRange(8, 12),
+    roomWidth: new IntRange(4, 8),
+    roomHeight: new IntRange(4, 8));
+
+var result = DungeonGenerator.CreateBsp(settings).Generate();
+
+if (!result.Succeeded)
+{
+    foreach (var diagnostic in result.Diagnostics)
+    {
+        Console.WriteLine(diagnostic);
+    }
+
+    return;
+}
+
+foreach (var room in result.Dungeon!.Rooms)
+{
+    Console.WriteLine($"{room.Id} {room.Bounds} {room.Role}");
+}
+```
+
+The same seed and settings always produce the same dungeon, on every platform. `CreateRandom` gives an organic layout,
+`CreateBsp` gives a structured one; both return the same result type.
 
 ## Non-negotiables
 
@@ -90,7 +125,7 @@ Every statement in this repository is labelled **Verified**, **Structurally vali
 | M0 | Project foundation, toolchain, CI, ADRs, build/test infrastructure | ✅ Complete |
 | M1 | Core domain model (logical dungeon, rooms, connections, graph) | ✅ Complete |
 | M2 | Generation infrastructure (RNG, pipeline contracts, configuration, results) | ✅ Complete |
-| M3 | Random placement, BSP, basic connectivity | ⏳ Not started |
+| M3 | Random placement, BSP, basic connectivity | ✅ Complete |
 | M4 | MST, loops, branching, dead ends, cellular automata, random walk | ⏳ Not started |
 | M5 | Constraints and validation, failure reporting | ⏳ Not started |
 | M6 | Rasterization and versioned serialization | ⏳ Not started |
