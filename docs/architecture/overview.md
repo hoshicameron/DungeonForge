@@ -77,6 +77,32 @@ Two boundaries are deliberate:
 - **Every collection is deterministically ordered.** Rooms and connections by identifier, neighbours by room
   identifier, components by lowest room identifier — independent of the order the caller supplied.
 
+## Generation infrastructure (implemented, M2)
+
+`DungeonForge.Generation` holds the run machinery; `DungeonForge.Core` holds the two primitives it needs everywhere.
+
+| Type | Namespace | Role |
+|---|---|---|
+| `IRandomSource` | `Core.Randomness` | Deterministic random source abstraction; no ambient randomness anywhere else |
+| `Pcg32Random` | `Core.Randomness` | PCG32 (XSH-RR) implementation; pinned by reference vectors, part of the compatibility surface |
+| `SeedDerivation` | `Core.Randomness` | `Derive(masterSeed, stageId)` → stage stream seed; FNV-1a + splitmix64 finalizer |
+| `Diagnostic`, `DiagnosticSeverity` | `Core.Diagnostics` | Structured problem record: identifier, severity, subject, message |
+| `DiagnosticBag` | `Core.Diagnostics` | Per-run accumulator, insertion-ordered, snapshot on demand |
+| `IntRange` | `Generation` | Inclusive interval for designer-configurable values |
+| `GenerationSettings` | `Generation` | Immutable, structurally comparable run configuration (seed, bounds, room count/size, spacing) |
+| `GeneratorVersion` | `Generation` | Version identifier recorded on every result |
+| `IPipelineStage<TInput, TOutput>` | `Generation.Pipeline` | Explicit stage contract: stable `Id`, typed input, typed output |
+| `StageContext` | `Generation.Pipeline` | Settings, generator version, stage-scoped RNG stream, shared diagnostics |
+| `GenerationPipeline` / `GenerationPipelineBuilder<TState>` | `Generation.Pipeline` | Typed composition; stages are appended, replaced, or reordered at the call site |
+| `GenerationResult` | `Generation` | Dungeon (or `null`), diagnostics, version, settings; `Succeeded` is derived |
+
+Three properties matter for everything that follows:
+
+- **A stage's random stream depends only on `(seed, stageId)`.** Adding, removing, or reordering stages leaves other
+  stages' streams untouched, so composition changes do not ripple through unrelated output.
+- **Stages are stateless.** Everything mutable lives in the context for the run; nothing is cached between runs.
+- **Failure is data.** Expected failure is reported through diagnostics; exceptions signal API misuse only (ADR-0013).
+
 ## Key invariants
 
 | Invariant | Enforced by |
@@ -86,12 +112,14 @@ Two boundaries are deliberate:
 | No ambient randomness (`System.Random`, `Guid.NewGuid`, `UnityEngine.Random`) | source scan test |
 | Layering (Core ← Generation ← Serialization) | assembly-reference test |
 | Logical model is authoritative; grid derived | design (ADR-0001), rasterization tests from M6 |
-| Determinism per seed | per-stage seed derivation (ADR-0007), determinism tests from M2 |
+| Determinism per seed | per-stage seed derivation (ADR-0007), pinned RNG/derivation reference vectors, pipeline determinism tests |
 | ADRs follow the required template | `AdrDocumentationTests` |
 | Unity asmdefs valid and correctly separated | `UnityPackageStructureTests` |
 | Graph structure valid (unique ids, existing endpoints, no self/duplicate edges) | `DungeonGraph` construction |
 | Collection enumeration order deterministic | identifier ordering in `DungeonGraph` |
 | Model stays immutable once built | sealed records + read-only collections (`DungeonGraphTests`) |
+| A result without a dungeon explains itself | `GenerationResult` constructor requires an error diagnostic |
+| Success cannot be claimed with errors present | `GenerationResult.Succeeded` is derived, not supplied |
 
 ## Deliberate simplifications
 

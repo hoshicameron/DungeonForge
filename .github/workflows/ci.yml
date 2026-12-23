@@ -19,6 +19,7 @@ jobs:
   build-and-test:
     name: Build and test (.NET 10)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,6 +43,7 @@ jobs:
   netstandard-compatibility:
     name: netstandard2.1 compatibility (SDK 8)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -67,6 +69,7 @@ jobs:
   benchmark-smoke:
     name: Benchmark project smoke build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7

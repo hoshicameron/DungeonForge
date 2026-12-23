@@ -8,6 +8,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Generation infrastructure (M2): `IRandomSource` and the PCG32 (`XSH-RR`) implementation, pinned by reference
+  vectors produced by an independent implementation; `SeedDerivation.Derive(seed, stageId)` for per-stage streams
+  (FNV-1a + splitmix64 finalizer, deliberately not `string.GetHashCode`); `IntRange`, `GenerationSettings`,
+  `GeneratorVersion`; `IPipelineStage<TInput, TOutput>`, `StageContext`, `GenerationPipeline` and its typed builder;
+  `GenerationResult` with derived `Succeeded`.
+- Structured diagnostics in `DungeonForge.Core.Diagnostics`: `Diagnostic` (identifier, severity, subject, message),
+  `DiagnosticSeverity`, and the per-run `DiagnosticBag` with insertion-order reporting and snapshot semantics.
+- ADR-0013 records the diagnostics and result contract: diagnostics as core data, failure as data rather than
+  exceptions, and success derived from the dungeon plus the absence of error diagnostics.
+- 34 generation infrastructure tests plus 24 RNG, seed-derivation, and diagnostics tests: reference vectors,
+  rejection-sampling bounds, stage-stream independence from composition order, pipeline composition guards, and
+  result invariants.
+
 - Core domain model (M1): `GridPoint` and `GridRect` spatial primitives with half-open bounds; `RoomId`,
   `ConnectionId`, `RoomRole`, `Room`; `Connection` as an undirected edge with canonical endpoint order;
   `DungeonGraph` with structural validation, adjacency, degree, reachability and connected components;
@@ -26,6 +39,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - CI workflow: Release build with warnings as errors, test run, SDK 8 `netstandard2.1` compatibility build,
   benchmark project smoke build.
 - Architecture Decision Records ADR-0001 through ADR-0011.
+
+### Changed
+
+- Source-scan guards now ignore comments and string literals, so documentation may name the APIs the guards ban
+  without tripping them. Real code is still scanned.
 
 ### Notes
 
